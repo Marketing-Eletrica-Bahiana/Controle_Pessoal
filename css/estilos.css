@@ -2336,6 +2336,21 @@ a.tabela__nome:hover {
   opacity: 0.6;
 }
 
+/* "N presentes no sorteio" com "Tirar todos do sorteio" / "Pôr todos no sorteio" ao lado. */
+.checkin__linha-do-sorteio {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.checkin__sorteio-de-todos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 /* Botões de cada pessoa no check-in: Check-in (ou Desfazer) e Sorteio lado a lado; no celular, um embaixo do outro. */
 .checkin__botoes-da-pessoa {
   display: flex;

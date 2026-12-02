@@ -1,6 +1,6 @@
 // Check-in da lista, feito no celular durante o evento. Atualiza ao vivo (duas pessoas podem fazer
 // check-in ao mesmo tempo) e funciona com internet fraca: o que não subiu fica no aparelho.
-import { adicionarNaoConvocado, marcarPresenca, marcarSituacao } from '../../dados/listas.js'
+import { adicionarNaoConvocado, marcarPresenca, marcarSituacao, marcarSorteioDeTodos } from '../../dados/listas.js'
 import { formatarHora } from '../../lib/datas.js'
 import { mensagemDeErro } from '../../lib/erros.js'
 import {
@@ -11,7 +11,7 @@ import {
 import { combinaBusca, compararTexto, formatarNumero, limparEspacos, plural } from '../../lib/texto.js'
 import { pode } from '../../lib/papeis.js'
 import {
-  abrirJanela, aviso, avisar, avisarErro, botao, campo, campoBusca, entradaTexto, etiqueta,
+  abrirJanela, aviso, avisar, avisarErro, botao, campo, campoBusca, comOcupado, confirmar, entradaTexto, etiqueta,
 } from '../../ui/componentes.js'
 import { el, icone, trocar } from '../../ui/dom.js'
 import { abrirFormularioEletricista } from '../eletricistas/formulario.js'
@@ -75,7 +75,12 @@ export function montarCheckin(caixa, ctx) {
       ),
       el('div', { class: 'barra', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(parte), 'aria-label': 'Convocados presentes' }, el('span', { style: { width: `${parte}%` } })),
       conta.naoConvocadosPresentes > 0 && el('p', { class: 'checkin__extra' }, `+ ${formatarNumero(conta.naoConvocadosPresentes)} não ${conta.naoConvocadosPresentes === 1 ? 'convocado presente' : 'convocados presentes'}`),
-      el('p', { class: 'checkin__extra' }, icone('trophy'), ` ${plural(presencas.filter((p) => p.presente && participaDoSorteio(p)).length, 'presente', 'presentes')} no sorteio`),
+      el(
+        'div',
+        { class: 'checkin__linha-do-sorteio' },
+        el('p', { class: 'checkin__extra' }, icone('trophy'), ` ${plural(presencas.filter((p) => p.presente && participaDoSorteio(p)).length, 'presente', 'presentes')} no sorteio`),
+        podeMarcarSituacao(podeFazer) && botoesDoSorteioDeTodos(presencas),
+      ),
     )
     const faltam = presencas.filter((p) => !p.presente).length
     trocar(
@@ -175,6 +180,40 @@ export function montarCheckin(caixa, ctx) {
 
   // Botão "Sorteio" ao lado do Check-in: quem pode marcar a situação troca com um toque (pedido de 27/11/2026).
   const sorteio = (p, podeFazer) => botaoDoSorteio(p, { listaId: ctx.lista().id, podeMarcar: podeMarcarSituacao(podeFazer) })
+
+  // "Tirar todos do sorteio" / "Pôr todos no sorteio" (pedido de 02/12/2026): toda a lista de uma vez, com confirmação.
+  // Cada botão só aparece quando tem alguém para mudar.
+  function botoesDoSorteioDeTodos(presencas) {
+    const dentro = presencas.filter(participaDoSorteio).length
+    const fora = presencas.length - dentro
+    const acao = (participa, quantos) => {
+      const b = botao({
+        texto: participa ? 'Pôr todos no sorteio' : 'Tirar todos do sorteio',
+        icone: participa ? 'circle-check' : 'circle-x',
+        classe: 'botao--pequeno',
+        aoClicar: async () => {
+          const ok = await confirmar({
+            titulo: participa ? 'Pôr todos no sorteio' : 'Tirar todos do sorteio',
+            texto: participa
+              ? `${plural(quantos, 'pessoa que está fora entra', 'pessoas que estão fora entram')} no sorteio, inclusive a Diretoria e os prestadores de serviço. Depois dá para tirar uma por uma no botão Sorteio.`
+              : `${plural(quantos, 'pessoa sai', 'pessoas saem')} do sorteio. Depois dá para pôr uma por uma no botão Sorteio.`,
+            botaoSim: participa ? 'Pôr todos' : 'Tirar todos',
+          })
+          if (!ok) return
+          await comOcupado(b, async () => {
+            try {
+              const mudaram = await marcarSorteioDeTodos(ctx.lista().id, ctx.presencas(), participa)
+              avisar(participa ? `${plural(mudaram, 'pessoa entrou', 'pessoas entraram')} no sorteio.` : `${plural(mudaram, 'pessoa saiu', 'pessoas saíram')} do sorteio.`)
+            } catch (e) {
+              avisarErro(mensagemDeErro(e))
+            }
+          })
+        },
+      })
+      return b
+    }
+    return el('div', { class: 'checkin__sorteio-de-todos' }, dentro > 0 && acao(false, dentro), fora > 0 && acao(true, fora))
+  }
 
   function marcar(p, presente) {
     marcarPresenca(ctx.lista().id, p.id, presente, ctx.pessoa).catch((e) => avisarErro(mensagemDeErro(e)))

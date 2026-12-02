@@ -99,7 +99,9 @@ Na lista e nas planilhas baixadas, o tipo da pessoa aparece como o grupo (Direto
    **Baixar lista do sorteio** traz só quem está presente e participa, com o Nome na primeira coluna, pronto para o
    sorteador.
 
-O topo do check-in mostra quantos presentes estão no sorteio.
+O topo do check-in mostra quantos presentes estão no sorteio e tem os botões **Tirar todos do sorteio** e **Pôr todos
+no sorteio**, para mudar a lista inteira de uma vez (pede confirmação; cada botão só aparece quando tem alguém para
+mudar). Depois dá para ajustar pessoa por pessoa no botão Sorteio.
 
 ## Pessoas das marcas
 
@@ -283,6 +285,8 @@ entre no GitHub com uma conta que tenha acesso à organização Marketing-Eletri
 
 A mais recente primeiro. Cada alteração entra aqui no mesmo envio em que vai para o site.
 
+- **02/12/2026**: no topo do check-in, ao lado de "presentes no sorteio", os botões **Tirar todos do sorteio** e
+  **Pôr todos no sorteio** mudam a lista inteira de uma vez, com confirmação.
 - **27/11/2026**: no check-in, o botão **Sorteio** fica ao lado do **Check-in** de cada pessoa, em todas as listas
   (azul = participa; vermelho riscado = fora). Saiu a opção "Esta lista tem sorteio" do Editar: o sorteio vale em toda
   lista, e as planilhas sempre trazem a coluna "Participa do sorteio".

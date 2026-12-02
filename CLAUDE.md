@@ -517,7 +517,10 @@ filtro troca o tipo); a observação é a dos controles de aniversariantes (as o
   `circle-check`, `--nao` vermelho com `circle-x` e texto riscado; no celular, um embaixo do outro) para quem pode
   marcar a situação (organizador na lista aberta, admin sempre; regra com `sorteio` nas chaves do organizador); quem
   não pode vê `marcaDoSorteio`, a etiqueta "No sorteio" / "Fora do sorteio", que também é a coluna Sorteio de
-  Convocados (o admin troca ali). Check-in mostra "N presentes no sorteio"; Resumo tem a coluna Sorteio nos
+  Convocados (o admin troca ali). Check-in mostra "N presentes no sorteio" e, para quem pode marcar a situação, os
+  botões "Tirar todos do sorteio" / "Pôr todos no sorteio" (02/12/2026, a pedido: "uma opção para desmarcar todo
+  mundo da lista do sorteio"; o "Pôr todos" foi decisão minha, para desfazer): `marcarSorteioDeTodos` grava em lote
+  só quem muda, com confirmação; cada botão só aparece quando tem alguém para mudar. Resumo tem a coluna Sorteio nos
   presentes. Planilhas: a tela pede `{ sorteio: true }` a `cabecalhoPresentes`/`linhasPresentes` e
   `cabecalhoCompleta`/`linhasCompleta` ("Participa do sorteio", Sim/Não, no fim); "Baixar lista do sorteio"
   (`CABECALHO_SORTEIO`, `linhasDoSorteio`): presentes que participam, Nome na primeira coluna (o sorteador procura

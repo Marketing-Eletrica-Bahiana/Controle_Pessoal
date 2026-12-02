@@ -6,7 +6,7 @@
 //   checkinPor (nome de quem fez o check-in), status ("participou", "nao_participou", "outros" ou "", marcado no
 //   check-in), observacao e sorteio (true/false; sem o campo vale participaDoSorteio). Colaborador, eletricista e outra
 //   pessoa usam o ID "tipo_pessoaId".
-import { idDaPresenca, limparObservacao, mudancaDeSituacao } from '../lib/listas.js'
+import { idDaPresenca, limparObservacao, mudancaDeSituacao, participaDoSorteio } from '../lib/listas.js'
 import { operacoesDaPlanilhaDaLista } from '../lib/planilhaDaLista.js'
 import {
   agora, apagar, atualizar, definir, gravarLote, incluirNaLista, lerColecao, lerDocumento, lerGrupo, novoId, ouvirColecao,
@@ -68,6 +68,14 @@ export const marcarSituacao = (listaId, presenca, situacao, observacao, pessoa) 
 
 // Dentro ou fora do sorteio (botão "Sorteio" do check-in). Não espera o servidor, como o check-in.
 export const marcarSorteio = (listaId, presencaId, participa) => atualizar(caminhoDaPresenca(listaId, presencaId), { sorteio: participa })
+
+// Todo mundo da lista dentro ou fora do sorteio de uma vez ("Tirar todos do sorteio" / "Pôr todos no sorteio"). Só grava
+// quem muda. Devolve quantas pessoas mudaram.
+export async function marcarSorteioDeTodos(listaId, presencas, participa, aoAvancar) {
+  const mudam = presencas.filter((p) => participaDoSorteio(p) !== participa)
+  await gravarLote(mudam.map((p) => ({ tipo: 'atualizar', caminho: caminhoDaPresenca(listaId, p.id), dados: { sorteio: participa } })), aoAvancar)
+  return mudam.length
+}
 
 // Participante não convocado que chegou: entra já presente.
 export function adicionarNaoConvocado(listaId, presenca, pessoa) {
