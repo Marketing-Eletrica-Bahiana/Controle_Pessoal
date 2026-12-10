@@ -47,8 +47,10 @@ no banco de dados.
    marcação**) e escrever uma **observação** (por exemplo, atestado ou férias). "Outros" não conta como falta. Depois
    que a lista é encerrada, só a administração muda a situação.
 3. Chegou alguém que não estava na lista? **Adicionar participante não convocado**: busque o
-   colaborador ou eletricista, cadastre um eletricista novo (com a autorização LGPD) ou anote um
-   convidado só com o nome.
+   colaborador, eletricista ou outra pessoa, cadastre um eletricista novo (com a autorização LGPD) ou anote um
+   convidado só com o nome. Em **Já cadastrado** dá para marcar **várias pessoas**: busque um nome, marque, busque o
+   próximo e marque de novo (as marcadas ficam guardadas e aparecem embaixo da lista; um toque no X tira). No fim,
+   **Adicionar com check-in** põe todas de uma vez. Quem já estava convocado só recebe o check-in.
 4. Duas pessoas podem fazer check-in ao mesmo tempo, cada uma no seu celular. Se a internet cair,
    os check-ins ficam guardados no aparelho e sobem sozinhos quando a conexão voltar (não saia do
    app antes disso).
@@ -305,6 +307,8 @@ entre no GitHub com uma conta que tenha acesso à organização Marketing-Eletri
 
 A mais recente primeiro. Cada alteração entra aqui no mesmo envio em que vai para o site.
 
+- **10/12/2026**: no check-in, **Adicionar participante não convocado > Já cadastrado** aceita **várias pessoas de uma
+  vez**: busque, marque, busque o próximo e toque em **Adicionar com check-in**.
 - **10/12/2026**: **tirar uma pessoa da lista** sem afetar o resto: lixeira em Convocados (que ganhou busca pelo nome)
   e **Tirar da lista** ao tocar no nome no Check-in, só para a administração. A confirmação diz o que sai junto e o
   aviso tem **Desfazer**, que devolve a pessoa como estava.

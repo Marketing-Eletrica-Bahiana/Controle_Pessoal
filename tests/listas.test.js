@@ -7,7 +7,7 @@ import {
   historicoDaPessoa, idDaPresenca, linhasCompleta, linhasPresentes, listasDaMarca, marcaDaPresenca, nomeComFuncao, nomeDoArquivoDaLista, ondeE,
   pessoasNaLista, presencaDeColaborador,
   presencaDeConvidado, presencaDeEletricista, presencaDeFornecedor, presencaDeOutraPessoa, presencasParaCheckin, quandoE, resultadoNaLista,
-  resumoDaLista, tipoDaPresenca, validarLista, textoDeTirarDaLista, dadosParaDevolver,
+  resumoDaLista, tipoDaPresenca, validarLista, textoDeTirarDaLista, dadosParaDevolver, separarParticipantes, avisoDosParticipantes,
 } from '../js/lib/listas.js'
 
 const hora = (h, m) => new Date(Date.UTC(2026, 10, 5, h + 3, m))
@@ -129,6 +129,23 @@ describe('listas: tirar da lista', () => {
     const devolvida = dadosParaDevolver(comCheckin)
     assert.equal('id' in devolvida, false)
     assert.deepEqual({ id: comCheckin.id, ...devolvida }, comCheckin)
+  })
+})
+
+describe('listas: vários participantes de uma vez', () => {
+  it('separa quem entra, quem só recebe o check-in e quem já está presente', () => {
+    const novo = presencaDeColaborador({ id: 'c9', nome: 'Nina Nova', setor: 'RH', loja: 'Aracaju' }, false)
+    const jaConvocado = presencaDeColaborador({ id: 'c1', nome: 'Vítor Vendas', setor: 'Comercial', loja: 'Aracaju' }, false)
+    const jaPresente = presencaDeEletricista({ id: 'e1', nome: 'Eli Eletricista' }, false)
+    const outro = presencaDeOutraPessoa({ id: 'o1', nome: 'Ana Diretora', grupo: 'Diretoria' }, false)
+    const { novos, checkins } = separarParticipantes([novo, jaConvocado, jaPresente, outro], presencas)
+    assert.deepEqual(novos.map((p) => p.nome), ['Nina Nova', 'Ana Diretora'])
+    assert.deepEqual(checkins.map((p) => p.id), ['colaborador_c1'])
+    assert.equal(avisoDosParticipantes({ novos, checkins }), '2 pessoas entraram na lista com check-in e 1 check-in feito.')
+    assert.equal(avisoDosParticipantes({ novos: [novo], checkins: [] }), 'Nina Nova entrou na lista com check-in.')
+    assert.equal(avisoDosParticipantes({ novos: [], checkins }), 'Check-in de Vítor Vendas feito.')
+    assert.equal(avisoDosParticipantes({ novos: [], checkins: [checkins[0], checkins[0]] }), '2 check-ins feitos.')
+    assert.equal(avisoDosParticipantes(separarParticipantes([jaPresente], presencas)), 'Quem foi escolhido já estava presente.')
   })
 })
 

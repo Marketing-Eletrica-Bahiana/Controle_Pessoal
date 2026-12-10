@@ -79,6 +79,8 @@ fornecedores, eletricistas do CAE, listas de presença com check-in pelo celular
 25. (Feita em 10/12/2026, a pedido: "Preciso da possibilidade de excluir uma pessoa de uma lista. Por exemplo, caso eu
     insira a pessoa sem querer, preciso excluir ela dessa lista sem prejuízos") Tirar da lista com "Desfazer" (ver
     "Listas").
+26. (Feita em 10/12/2026, a pedido: "também preciso que seja possível adicionar mais de um participante por vez,
+    buscando e selecionando") Vários de uma vez no "Adicionar participante não convocado" (ver "Listas").
 
 A pessoa autorizou fazer as etapas 2 a 6 em sequência, sem pedir aprovação entre elas, depois de
 conferida a integração da Etapa 1.
@@ -315,7 +317,12 @@ Tela em `js/telas/listas.js` (visão geral e página da lista) com as partes em 
   comercial, faltou" do Resumo e do Dashboard. Os presentes continuam contados por `presente`.
 - "Adicionar participante não convocado": colaborador ou eletricista cadastrado (quem já está na
   lista só recebe o check-in), eletricista novo (formulário com LGPD) ou convidado só com o nome.
-  Entra com `convocado: false` e já presente.
+  Entra com `convocado: false` e já presente. "Já cadastrado" (Etapa 26) marca várias pessoas: caixas de marcar na
+  busca (até 30 resultados; quem já está presente vem marcado e travado), `escolhidos` (`Map` "tipo_id" → presença)
+  guardado ao trocar a busca e o modo, pílulas com X (o espaço fica reservado com uma dica, para a janela não pular) e
+  "Adicionar com check-in". `separarParticipantes` (`js/lib/listas.js`, com teste) usa as presenças de agora: novos
+  vão por `adicionarNaoConvocado`, quem já está sem check-in por `marcarPresenca`, quem já está presente fica de fora;
+  `avisoDosParticipantes` monta o aviso. Grava sem esperar o servidor, como o check-in (vale para o organizador).
 - Resumo: convocados, convocados presentes (com %), ausentes, não convocados que vieram, pessoas
   enviadas por marca. Treinamento Comercial destaca quem do setor comercial (setor atual do
   cadastro) foi convocado e faltou.

@@ -2135,6 +2135,26 @@ a.tabela__nome:hover {
   color: var(--texto-suave);
 }
 
+/* Pessoas escolhidas no "Adicionar participante não convocado" (várias de uma vez); um toque tira da escolha. */
+.escolhidos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+}
+
+.escolhidos__pessoa {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.escolhidos__pessoa .icone {
+  width: 16px;
+  height: 16px;
+}
+
 .opcoes--grade {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));

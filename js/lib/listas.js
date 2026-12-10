@@ -2,7 +2,7 @@
 import { LOJAS } from '../config.js'
 import { formatarData, formatarHora, hojeISO, lerData, diasEntre } from './datas.js'
 import { ehSetorComercial } from './colaboradores.js'
-import { compararTexto, combinaBusca, limparEspacos, normalizar } from './texto.js'
+import { compararTexto, combinaBusca, limparEspacos, normalizar, plural } from './texto.js'
 
 export const TIPOS_DE_LISTA = ['Treinamento CAE', 'Treinamento Comercial', 'Evento', 'Ação de Endomarketing', 'Outro']
 export const TIPOS_DE_ANIVERSARIO = ['Aniversariantes do mês', 'Aniversário de empresa']
@@ -140,6 +140,33 @@ export function textoDeTirarDaLista(p) {
 }
 
 export const dadosParaDevolver = ({ id, ...dados }) => dados
+
+// Vários participantes de uma vez no check-in (pedido de 10/12/2026: "adicionar mais de um participante por vez,
+// buscando e selecionando"). escolhidas: presenças montadas com presencaDe... (convocado false). Quem ainda não está
+// na lista entra como não convocado com check-in (novos); quem já está sem check-in só recebe o check-in (checkins, a
+// presença que já existe); quem já está presente fica de fora (outra pessoa pode ter feito o check-in nesse meio-tempo).
+export function separarParticipantes(escolhidas, presencas) {
+  const naLista = new Map(presencas.filter((p) => p.pessoaId).map((p) => [`${p.tipoPessoa}_${p.pessoaId}`, p]))
+  const novos = []
+  const checkins = []
+  for (const presenca of escolhidas) {
+    const atual = naLista.get(`${presenca.tipoPessoa}_${presenca.pessoaId}`)
+    if (!atual) novos.push(presenca)
+    else if (!atual.presente) checkins.push(atual)
+  }
+  return { novos, checkins }
+}
+
+export function avisoDosParticipantes({ novos, checkins }) {
+  if (novos.length + checkins.length === 0) return 'Quem foi escolhido já estava presente.'
+  if (novos.length === 1 && !checkins.length) return `${novos[0].nome} entrou na lista com check-in.`
+  if (checkins.length === 1 && !novos.length) return `Check-in de ${checkins[0].nome} feito.`
+  const partes = [
+    novos.length > 0 && `${plural(novos.length, 'pessoa entrou', 'pessoas entraram')} na lista com check-in`,
+    checkins.length > 0 && plural(checkins.length, 'check-in feito', 'check-ins feitos'),
+  ].filter(Boolean)
+  return `${partes.join(' e ')}.`
+}
 
 // Dados gravados ao escolher a situação. Quem já tinha check-in e continua "Participou" mantém a hora e quem fez.
 export function mudancaDeSituacao(situacao, atual, quem, agora) {

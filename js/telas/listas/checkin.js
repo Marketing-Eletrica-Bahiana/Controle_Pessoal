@@ -4,14 +4,14 @@ import { adicionarNaoConvocado, marcarPresenca, marcarSituacao, marcarSorteioDeT
 import { formatarHora } from '../../lib/datas.js'
 import { mensagemDeErro } from '../../lib/erros.js'
 import {
-  LIMITE_DA_OBSERVACAO, SITUACOES_DO_CHECKIN, contarPresencas, idDaPresenca, limparObservacao, presencaDeColaborador,
+  LIMITE_DA_OBSERVACAO, SITUACOES_DO_CHECKIN, avisoDosParticipantes, contarPresencas, idDaPresenca, limparObservacao, presencaDeColaborador,
   participaDoSorteio, presencaDeConvidado, presencaDeEletricista, presencaDeOutraPessoa, presencasParaCheckin, rotuloDaSituacao,
-  situacaoNoCheckin, tipoDaPresenca,
+  separarParticipantes, situacaoNoCheckin, tipoDaPresenca,
 } from '../../lib/listas.js'
 import { combinaBusca, compararTexto, formatarNumero, limparEspacos, plural } from '../../lib/texto.js'
 import { pode } from '../../lib/papeis.js'
 import {
-  abrirJanela, aviso, avisar, avisarErro, botao, campo, campoBusca, comOcupado, confirmar, entradaTexto, etiqueta,
+  abrirJanela, aviso, avisar, avisarErro, botao, caixaDeMarcar, campo, campoBusca, comOcupado, confirmar, entradaTexto, etiqueta,
 } from '../../ui/componentes.js'
 import { el, icone, trocar } from '../../ui/dom.js'
 import { abrirFormularioEletricista } from '../eletricistas/formulario.js'
@@ -305,10 +305,13 @@ function abrirSituacao(ctx, presencaId) {
   janela.focar()
 }
 
-// Janela "Adicionar participante não convocado": pessoa já cadastrada, eletricista novo ou convidado.
+// Janela "Adicionar participante não convocado": pessoas já cadastradas (várias de uma vez), eletricista novo ou
+// convidado.
 function abrirNaoConvocado(ctx) {
   const janela = abrirJanela({ titulo: 'Adicionar participante não convocado', largura: 640 })
   let modo = 'cadastrado'
+  // Escolhidos em "Já cadastrado": chave "tipo_id" → presença montada. Ficam guardados ao trocar de modo.
+  const escolhidos = new Map()
   const corpo = el('div', { class: 'formulario' })
   const seletor = el('div', { class: 'segmentado', role: 'tablist' })
   janela.corpo.append(seletor, corpo)
@@ -354,16 +357,57 @@ function abrirNaoConvocado(ctx) {
     janela.focar()
   }
 
+  // Já cadastrado (vários de uma vez, pedido de 10/12/2026): busca, marca quantas pessoas quiser (as marcadas ficam
+  // guardadas ao trocar a busca e aparecem como pílulas) e adiciona todas com check-in. Quem já está na lista sem
+  // check-in só recebe o check-in; quem já está presente aparece marcado e travado.
   function desenharCadastrado() {
-    const resultado = el('ul', { class: 'escolha' })
+    const resultado = el('div', { class: 'escolha escolha--rolavel' })
+    const pilulas = el('div', { class: 'escolhidos', 'aria-live': 'polite' })
+    const total = el('span')
+    const adicionar = botao({ texto: 'Adicionar com check-in', icone: 'check', variante: 'principal', aoClicar: () => confirmarEscolhidos() })
+    let texto = ''
     const busca = campoBusca({
       rotulo: 'Buscar colaborador, eletricista ou outra pessoa',
       placeholder: 'Digite o nome (colaborador, eletricista, Diretoria...)',
-      aoDigitar: (v) => mostrar(v),
+      aoDigitar: (v) => {
+        texto = v
+        mostrar()
+      },
     })
     busca.entrada.setAttribute('data-foco', '')
-    function mostrar(texto) {
-      if (limparEspacos(texto).length < 2) return trocar(resultado, el('li', { class: 'escolha__vazio' }, 'Digite pelo menos duas letras do nome.'))
+
+    function atualizarEscolhidos() {
+      trocar(total, plural(escolhidos.size, 'escolhido', 'escolhidos'))
+      adicionar.disabled = !escolhidos.size
+      // O espaço das pílulas fica sempre lá (com uma dica quando vazio), para a janela não pular ao marcar alguém.
+      if (!escolhidos.size) return trocar(pilulas, el('span', { class: 'texto-suave texto-pequeno' }, 'As pessoas marcadas aparecem aqui.'))
+      trocar(
+        pilulas,
+        [...escolhidos].map(([chave, presenca]) =>
+          el(
+            'button',
+            {
+              type: 'button',
+              class: 'filtro-pilula ativo escolhidos__pessoa',
+              'aria-label': `Tirar ${presenca.nome} dos escolhidos`,
+              title: 'Tirar dos escolhidos',
+              onClick: () => {
+                escolhidos.delete(chave)
+                atualizarEscolhidos()
+                mostrar()
+              },
+            },
+            presenca.nome,
+            icone('x'),
+          ),
+        ),
+      )
+    }
+
+    function mostrar() {
+      if (limparEspacos(texto).length < 2) {
+        return trocar(resultado, el('p', { class: 'escolha__vazio' }, 'Digite pelo menos duas letras do nome. Dá para marcar várias pessoas, uma busca de cada vez.'))
+      }
       const { colaboradores, eletricistas, outrasPessoas = [] } = ctx.dados()
       const naLista = new Map(ctx.presencas().filter((p) => p.pessoaId).map((p) => [`${p.tipoPessoa}_${p.pessoaId}`, p]))
       const encontrados = [
@@ -374,49 +418,55 @@ function abrirNaoConvocado(ctx) {
         .sort((a, b) => compararTexto(a.pessoa.nome, b.pessoa.nome))
         .slice(0, 30)
       if (!encontrados.length) {
-        return trocar(resultado, el('li', { class: 'escolha__vazio' }, 'Ninguém encontrado. Se for um eletricista sem cadastro, use "Eletricista novo".'))
+        return trocar(resultado, el('p', { class: 'escolha__vazio' }, 'Ninguém encontrado. Se for um eletricista sem cadastro, use "Eletricista novo".'))
       }
       trocar(
         resultado,
         encontrados.map(({ tipo, pessoa, presenca }) => {
-          const atual = naLista.get(idDaPresenca(tipo, pessoa.id))
-          let acao
-          if (atual?.presente) acao = el('span', { class: 'checkin__hora' }, icone('circle-check'), 'Já está presente')
-          else if (atual) {
-            acao = botao({
-              texto: 'Fazer check-in',
-              icone: 'check',
-              variante: 'principal',
-              classe: 'botao--pequeno',
-              aoClicar: () => {
-                marcarPresenca(ctx.lista().id, atual.id, true, ctx.pessoa).catch((e) => avisarErro(mensagemDeErro(e)))
-                avisar(`Check-in de ${pessoa.nome} feito.`)
-                janela.fechar()
-              },
-            })
-          } else {
-            acao = botao({
-              texto: 'Adicionar',
-              icone: 'plus',
-              variante: 'principal',
-              classe: 'botao--pequeno',
-              aoClicar: () => {
-                entrarNaLista(presenca)
-                janela.fechar()
-              },
-            })
-          }
+          const chave = idDaPresenca(tipo, pessoa.id)
+          const atual = naLista.get(chave)
+          const presente = Boolean(atual?.presente)
+          const caixa = caixaDeMarcar({
+            rotulo: pessoa.nome,
+            marcada: presente || escolhidos.has(chave),
+            disabled: presente,
+            aoMudar: (marcada) => {
+              if (marcada) escolhidos.set(chave, presenca)
+              else escolhidos.delete(chave)
+              atualizarEscolhidos()
+            },
+          })
           return el(
-            'li',
+            'div',
             { class: 'escolha__item' },
-            el('div', {}, el('strong', {}, pessoa.nome), el('span', { class: 'tabela__detalhe' }, etiqueta(tipoDaPresenca(presenca)), ' ', presenca.detalhe, atual && !atual.presente ? ' · já convocado' : '')),
-            acao,
+            caixa.no,
+            el('span', { class: 'tabela__detalhe' }, etiqueta(tipoDaPresenca(presenca)), ' ', presenca.detalhe, presente ? ' · já está presente' : atual ? ' · já convocado: recebe o check-in' : ''),
           )
         }),
       )
     }
-    mostrar('')
-    trocar(corpo, busca.no, resultado)
+
+    // Grava sem esperar o servidor, como o check-in. Usa as presenças de agora (alguém pode ter feito o check-in).
+    function confirmarEscolhidos() {
+      if (!escolhidos.size) return
+      const listaId = ctx.lista().id
+      const separados = separarParticipantes([...escolhidos.values()], ctx.presencas())
+      for (const presenca of separados.novos) adicionarNaoConvocado(listaId, presenca, ctx.pessoa).enviado.catch((e) => avisarErro(mensagemDeErro(e)))
+      for (const atual of separados.checkins) marcarPresenca(listaId, atual.id, true, ctx.pessoa).catch((e) => avisarErro(mensagemDeErro(e)))
+      avisar(avisoDosParticipantes(separados))
+      escolhidos.clear()
+      janela.fechar()
+    }
+
+    mostrar()
+    atualizarEscolhidos()
+    trocar(
+      corpo,
+      busca.no,
+      resultado,
+      pilulas,
+      el('div', { class: 'janela-modal__acoes janela-modal__acoes--entre' }, total, el('div', { class: 'acoes' }, botao({ texto: 'Cancelar', aoClicar: () => janela.fechar() }), adicionar)),
+    )
   }
 
   function desenharEletricistaNovo() {
