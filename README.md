@@ -54,6 +54,17 @@ no banco de dados.
    app antes disso).
 5. No fim, **Baixar presentes** gera a planilha para o sorteador (a primeira coluna é "Nome").
 
+## Tirar uma pessoa da lista
+
+Entrou alguém na lista sem querer? A **administração** tira a pessoa de dois jeitos:
+
+- em **Convocados**, busque o nome e toque na **lixeira** da linha;
+- no **Check-in**, toque no **nome da pessoa** e depois em **Tirar da lista**.
+
+A confirmação diz o que sai junto (check-in, situação ou observação). Sai só a presença daquela lista: o cadastro da
+pessoa e as outras listas não mudam. Logo depois, o aviso no pé da tela tem o botão **Desfazer** (por 10 segundos),
+que devolve a pessoa do jeito que estava, com check-in, hora e observação. A organização não tira pessoas da lista.
+
 ## Subir uma planilha do Excel na lista
 
 Em **Listas**, abra a lista e clique em **Importar planilha**: o botão fica no **Check-in** (ao lado de "Adicionar
@@ -294,6 +305,9 @@ entre no GitHub com uma conta que tenha acesso à organização Marketing-Eletri
 
 A mais recente primeiro. Cada alteração entra aqui no mesmo envio em que vai para o site.
 
+- **10/12/2026**: **tirar uma pessoa da lista** sem afetar o resto: lixeira em Convocados (que ganhou busca pelo nome)
+  e **Tirar da lista** ao tocar no nome no Check-in, só para a administração. A confirmação diz o que sai junto e o
+  aviso tem **Desfazer**, que devolve a pessoa como estava.
 - **10/12/2026**: em Aniversariantes, a parte **Tempo de casa** mostra quem completa **5, 10, 15 e 20 anos** de
   empresa no ano escolhido, com filtros e **Baixar lista**. Na parte Do mês, esses marcos aparecem em destaque.
 - **02/12/2026**: no topo do check-in, ao lado de "presentes no sorteio", os botões **Tirar todos do sorteio** e

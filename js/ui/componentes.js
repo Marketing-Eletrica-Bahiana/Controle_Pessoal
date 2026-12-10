@@ -77,7 +77,8 @@ export function estadoVazio({ titulo, texto, qual = 'ebinha', acoes = [], semMas
 // Avisos flutuantes (somem sozinhos)
 
 let caixaDeAvisos
-export function avisar(texto, { erro = false } = {}) {
+// acao: { texto, aoClicar } põe um botão no aviso (ex.: "Desfazer"); o aviso fica mais tempo na tela.
+export function avisar(texto, { erro = false, acao } = {}) {
   if (!caixaDeAvisos) {
     caixaDeAvisos = el('div', { class: 'avisos-flutuantes', 'aria-live': 'polite' })
     document.body.append(caixaDeAvisos)
@@ -87,9 +88,22 @@ export function avisar(texto, { erro = false } = {}) {
     { class: ['aviso-flutuante', erro && 'aviso-flutuante--erro'], role: erro ? 'alert' : 'status' },
     icone(erro ? 'circle-alert' : 'circle-check'),
     el('span', {}, typeof texto === 'string' ? texto : mensagemDeErro(texto)),
+    acao &&
+      el(
+        'button',
+        {
+          type: 'button',
+          class: 'aviso-flutuante__acao',
+          onClick: () => {
+            item.remove()
+            acao.aoClicar()
+          },
+        },
+        acao.texto,
+      ),
   )
   caixaDeAvisos.append(item)
-  setTimeout(() => item.remove(), erro ? 7000 : 3500)
+  setTimeout(() => item.remove(), erro ? 7000 : acao ? 10000 : 3500)
 }
 
 export const avisarErro = (erro) => avisar(typeof erro === 'string' ? erro : mensagemDeErro(erro), { erro: true })

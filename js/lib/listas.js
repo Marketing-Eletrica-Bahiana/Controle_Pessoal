@@ -120,6 +120,27 @@ export const LIMITE_DA_OBSERVACAO = 300
 export const situacaoNoCheckin = (p) => (p.presente ? 'participou' : p.status === 'nao_participou' || p.status === 'outros' ? p.status : '')
 export const rotuloDaSituacao = (situacao) => SITUACOES_DO_CHECKIN.find((s) => s.valor === situacao)?.rotulo ?? ''
 
+// Tirar alguém da lista (pedido de 10/12/2026: "caso eu insira a pessoa sem querer, preciso excluir ela dessa lista sem
+// prejuízos"). Só a presença desta lista sai; cadastros e outras listas não mudam. O texto da confirmação diz o que sai
+// junto, e dadosParaDevolver é o que o "Desfazer" grava de novo (a mesma presença; o id é o nome do documento).
+export function textoDeTirarDaLista(p) {
+  const situacao = situacaoNoCheckin(p)
+  const hora = p.presente ? formatarHora(p.horaCheckin) : ''
+  const junto = [
+    p.presente ? `o check-in${hora ? ` das ${hora}` : ''}` : situacao && `a situação "${rotuloDaSituacao(situacao)}"`,
+    p.observacao && 'a observação',
+  ].filter(Boolean)
+  return [
+    `${p.nome} sai só desta lista. Os cadastros e as outras listas não mudam.`,
+    junto.length > 0 && `${junto.length > 1 ? 'Também saem' : 'Também sai'} ${junto.join(' e ')}.`,
+    'Logo depois, dá para desfazer.',
+  ]
+    .filter(Boolean)
+    .join(' ')
+}
+
+export const dadosParaDevolver = ({ id, ...dados }) => dados
+
 // Dados gravados ao escolher a situação. Quem já tinha check-in e continua "Participou" mantém a hora e quem fez.
 export function mudancaDeSituacao(situacao, atual, quem, agora) {
   if (situacao === 'participou') {

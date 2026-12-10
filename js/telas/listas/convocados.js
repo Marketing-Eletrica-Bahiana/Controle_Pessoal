@@ -1,8 +1,8 @@
 // Aba Convocados da lista: o admin monta quem foi chamado (colaboradores, eletricistas e pessoas
-// de fornecedor); a organização só vê.
+// de fornecedor) e tira quem entrou por engano (lixeira, com "Desfazer"); a organização só vê.
 import { LOJAS } from '../../config.js'
 import { salvarPessoaDoFornecedor } from '../../dados/fornecedores.js'
-import { adicionarConvocados, removerPresenca } from '../../dados/listas.js'
+import { adicionarConvocados } from '../../dados/listas.js'
 import { mensagemDeErro } from '../../lib/erros.js'
 import { vendedoresDosEletricistas } from '../../lib/eletricistas.js'
 import { FUNCOES_DO_FORNECEDOR, pessoasDoFornecedor } from '../../lib/fornecedores.js'
@@ -14,7 +14,7 @@ import { GRUPOS_DE_OUTRAS_PESSOAS } from '../../lib/outrasPessoas.js'
 import { pode } from '../../lib/papeis.js'
 import { combinaBusca, compararTexto, limparEspacos, normalizar, plural } from '../../lib/texto.js'
 import {
-  abrirJanela, aviso, avisar, avisarErro, botao, botaoIcone, caixaDeMarcar, campo, campoBusca, comOcupado, confirmar,
+  abrirJanela, aviso, avisar, avisarErro, botao, botaoIcone, caixaDeMarcar, campo, campoBusca, comOcupado,
   entradaTexto, etiqueta, listaComLimite, selecao, tabela,
 } from '../../ui/componentes.js'
 import { el, icone, trocar } from '../../ui/dom.js'
@@ -22,6 +22,7 @@ import { campoEscolherPessoa } from '../../ui/escolherPessoa.js'
 import { avisoDasRegras } from '../outrasPessoas/formulario.js'
 import { abrirPlanilhaNaLista } from './planilha.js'
 import { marcaDoSorteio } from './sorteio.js'
+import { tirarDaLista } from './tirar.js'
 
 const PLURAIS = {
   colaborador: ['colaborador', 'colaboradores'],
@@ -34,15 +35,26 @@ const PLURAIS = {
 // ctx: { pessoa, lista(), presencas(), dados() => { colaboradores, setores, eletricistas, fornecedores } }
 export function montarConvocados(caixa, ctx) {
   const admin = pode(ctx.pessoa, 'gerenciarListas')
-  const conteudo = el('div', { class: 'pagina__resultado' })
-  caixa.replaceChildren(conteudo)
+  const estado = { busca: '' }
+  const topo = el('div', { class: 'pagina__resultado' })
+  // Busca pelo nome (10/12/2026): achar rápido quem tirar da lista. A tabela é refeita sem mexer no campo.
+  const busca = campoBusca({
+    rotulo: 'Buscar na lista',
+    placeholder: 'Buscar pelo nome',
+    aoDigitar: (v) => {
+      estado.busca = v
+      desenharTabela()
+    },
+  })
+  const resultado = el('div')
+  caixa.replaceChildren(el('div', { class: 'pagina__resultado' }, topo, busca.no, resultado))
 
   function desenhar() {
     const presencas = ctx.presencas()
     const contagem = Object.keys(TIPOS_DE_PESSOA).map((tipo) => [tipo, presencas.filter((p) => p.tipoPessoa === tipo && p.convocado).length])
     const naoConvocados = presencas.filter((p) => !p.convocado).length
     trocar(
-      conteudo,
+      topo,
       admin &&
         el(
           'div',
@@ -59,41 +71,37 @@ export function montarConvocados(caixa, ctx) {
         contagem.filter(([, n]) => n).map(([tipo, n]) => etiqueta(plural(n, ...PLURAIS[tipo]))),
         naoConvocados > 0 && etiqueta(plural(naoConvocados, 'não convocado', 'não convocados'), 'alerta'),
       ),
-      presencas.length
-        ? tabela({
-              itens: [...presencas].sort((a, b) => compararTexto(a.nome, b.nome)),
-              limite: 200,
-              colunas: [
-                { rotulo: 'Nome', principal: true, celula: (p) => [el('span', { class: 'tabela__nome' }, p.nome), el('span', { class: 'tabela__detalhe' }, p.detalhe)] },
-                { rotulo: 'Tipo', celula: tipoDaPresenca },
-                { rotulo: 'Convocado', celula: (p) => (p.convocado ? 'Sim' : etiqueta('Não convocado', 'alerta')) },
-                { rotulo: 'Presente', celula: (p) => (p.presente ? etiqueta('Presente', 'forte') : 'Não') },
-                { rotulo: 'Sorteio', celula: (p) => marcaDoSorteio(p, { listaId: ctx.lista().id, podeMarcar: admin }) },
-                admin && {
-                  rotulo: 'Ações',
-                  classe: 'tabela__acoes',
-                  celula: (p) => botaoIcone({ icone: 'trash-2', rotulo: `Tirar ${p.nome} da lista`, perigo: true, aoClicar: () => tirar(p) }),
-                },
-              ].filter(Boolean),
-            })
-        : aviso(admin ? 'Ninguém convocado ainda. Use os botões acima para montar a lista ou importe uma planilha do Excel.' : 'Ninguém convocado ainda.'),
     )
+    desenharTabela()
   }
 
-  async function tirar(p) {
-    const ok = await confirmar({
-      titulo: 'Tirar da lista',
-      texto: p.presente ? `${p.nome} já fez check-in. Tirar da lista apaga essa presença.` : `Tirar ${p.nome} da lista?`,
-      botaoSim: 'Tirar da lista',
-      perigo: true,
-    })
-    if (!ok) return
-    try {
-      await removerPresenca(ctx.lista().id, p.id)
-      avisar(`${p.nome} saiu da lista.`)
-    } catch (e) {
-      avisarErro(mensagemDeErro(e))
+  function desenharTabela() {
+    const presencas = ctx.presencas()
+    busca.no.hidden = !presencas.length
+    if (!presencas.length) {
+      return trocar(resultado, aviso(admin ? 'Ninguém convocado ainda. Use os botões acima para montar a lista ou importe uma planilha do Excel.' : 'Ninguém convocado ainda.'))
     }
+    const itens = presencas.filter((p) => combinaBusca(p.nome, estado.busca)).sort((a, b) => compararTexto(a.nome, b.nome))
+    if (!itens.length) return trocar(resultado, aviso('Ninguém com esse nome na lista.'))
+    trocar(
+      resultado,
+      tabela({
+        itens,
+        limite: 200,
+        colunas: [
+          { rotulo: 'Nome', principal: true, celula: (p) => [el('span', { class: 'tabela__nome' }, p.nome), el('span', { class: 'tabela__detalhe' }, p.detalhe)] },
+          { rotulo: 'Tipo', celula: tipoDaPresenca },
+          { rotulo: 'Convocado', celula: (p) => (p.convocado ? 'Sim' : etiqueta('Não convocado', 'alerta')) },
+          { rotulo: 'Presente', celula: (p) => (p.presente ? etiqueta('Presente', 'forte') : 'Não') },
+          { rotulo: 'Sorteio', celula: (p) => marcaDoSorteio(p, { listaId: ctx.lista().id, podeMarcar: admin }) },
+          admin && {
+            rotulo: 'Ações',
+            classe: 'tabela__acoes',
+            celula: (p) => botaoIcone({ icone: 'trash-2', rotulo: `Tirar ${p.nome} da lista`, perigo: true, aoClicar: () => tirarDaLista(ctx, p) }),
+          },
+        ].filter(Boolean),
+      }),
+    )
   }
 
   desenhar()

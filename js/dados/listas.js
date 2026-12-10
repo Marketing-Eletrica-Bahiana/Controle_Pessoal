@@ -6,7 +6,7 @@
 //   checkinPor (nome de quem fez o check-in), status ("participou", "nao_participou", "outros" ou "", marcado no
 //   check-in), observacao e sorteio (true/false; sem o campo vale participaDoSorteio). Colaborador, eletricista e outra
 //   pessoa usam o ID "tipo_pessoaId".
-import { idDaPresenca, limparObservacao, mudancaDeSituacao, participaDoSorteio } from '../lib/listas.js'
+import { dadosParaDevolver, idDaPresenca, limparObservacao, mudancaDeSituacao, participaDoSorteio } from '../lib/listas.js'
 import { operacoesDaPlanilhaDaLista } from '../lib/planilhaDaLista.js'
 import {
   agora, apagar, atualizar, definir, gravarLote, incluirNaLista, lerColecao, lerDocumento, lerGrupo, novoId, ouvirColecao,
@@ -45,6 +45,10 @@ export async function adicionarConvocados(listaId, novas) {
 }
 
 export const removerPresenca = (listaId, presencaId) => apagar(caminhoDaPresenca(listaId, presencaId))
+
+// "Desfazer" depois de tirar alguém da lista: grava de novo a mesma presença (mesmo ID, check-in, situação, observação
+// e sorteio). As regras do Firestore deixam só o admin criar convocados e apagar presenças, como na tela.
+export const devolverPresenca = (listaId, presenca) => definir(caminhoDaPresenca(listaId, presenca.id), dadosParaDevolver(presenca))
 
 // "Importar planilha" em Convocados e no Check-in (regras em js/lib/planilhaDaLista.js). Só o admin chega aqui. Quem
 // não estava em nenhum cadastro e ficou marcado também é gravado em outrasPessoas.

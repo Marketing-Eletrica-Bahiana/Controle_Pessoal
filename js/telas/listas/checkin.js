@@ -17,6 +17,7 @@ import { el, icone, trocar } from '../../ui/dom.js'
 import { abrirFormularioEletricista } from '../eletricistas/formulario.js'
 import { abrirPlanilhaNaLista } from './planilha.js'
 import { botaoDoSorteio } from './sorteio.js'
+import { tirarDaLista } from './tirar.js'
 
 // ctx: { pessoa, lista(), presencas(), pendente(), dados() => { colaboradores, eletricistas } }
 export function montarCheckin(caixa, ctx) {
@@ -135,7 +136,7 @@ export function montarCheckin(caixa, ctx) {
     const nome = podeMarcarSituacao(podeFazer)
       ? el(
           'button',
-          { type: 'button', class: 'checkin__nome checkin__nome--botao', title: 'Marcar situação e observação', onClick: () => abrirSituacao(ctx, p.id) },
+          { type: 'button', class: 'checkin__nome checkin__nome--botao', title: admin ? 'Marcar situação e observação, ou tirar da lista' : 'Marcar situação e observação', onClick: () => abrirSituacao(ctx, p.id) },
           p.nome,
           icone('pencil'),
         )
@@ -231,10 +232,11 @@ export function montarCheckin(caixa, ctx) {
 }
 
 // Janela aberta pelo nome da pessoa no check-in: situação (Participou, Não participou, Outros ou sem marcação) e
-// observação. Não espera o servidor, como o check-in.
+// observação. Não espera o servidor, como o check-in. O admin também tira a pessoa da lista daqui (10/12/2026).
 function abrirSituacao(ctx, presencaId) {
   const atual = ctx.presencas().find((p) => p.id === presencaId)
   if (!atual) return
+  const admin = pode(ctx.pessoa, 'gerenciarListas')
   const janela = abrirJanela({ titulo: atual.nome, largura: 560 })
   let escolhida = situacaoNoCheckin(atual)
   const botoes = SITUACOES_DO_CHECKIN.map((s) =>
@@ -273,7 +275,21 @@ function abrirSituacao(ctx, presencaId) {
     el('p', { class: 'texto-suave' }, etiqueta(tipoDaPresenca(atual)), ' ', atual.detalhe ?? ''),
     el('fieldset', { class: 'campo' }, el('legend', { class: 'campo__rotulo' }, 'Situação'), el('div', { class: 'segmentado controle__status', role: 'group', 'aria-label': 'Situação' }, botoes)),
     campo({ rotulo: 'Observação', opcional: true, entrada: observacao, ajuda: `Até ${LIMITE_DA_OBSERVACAO} letras. Em "Outros", conte o motivo aqui.` }).no,
-    el('div', { class: 'janela-modal__acoes' }, botao({ texto: 'Cancelar', aoClicar: () => janela.fechar() }), salvar),
+    el(
+      'div',
+      { class: ['janela-modal__acoes', admin && 'janela-modal__acoes--entre'] },
+      admin &&
+        botao({
+          texto: 'Tirar da lista',
+          icone: 'trash-2',
+          variante: 'perigo-claro',
+          aoClicar: () => {
+            janela.fechar()
+            tirarDaLista(ctx, ctx.presencas().find((p) => p.id === presencaId) ?? atual)
+          },
+        }),
+      el('div', { class: 'acoes' }, botao({ texto: 'Cancelar', aoClicar: () => janela.fechar() }), salvar),
+    ),
   )
   formulario.addEventListener('submit', (evento) => {
     evento.preventDefault()

@@ -1259,6 +1259,28 @@ a.tabela__nome:hover {
   background: var(--gradiente-vermelho);
 }
 
+/* Botão dentro do aviso (ex.: "Desfazer" depois de tirar alguém da lista). A caixa dos avisos não recebe cliques. */
+.aviso-flutuante__acao {
+  flex: none;
+  min-height: 36px;
+  margin-left: auto;
+  padding: 4px 14px;
+  border: 2px solid var(--branco);
+  border-radius: var(--raio);
+  background: transparent;
+  color: var(--branco);
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.aviso-flutuante__acao:hover,
+.aviso-flutuante__acao:focus-visible {
+  background: var(--branco);
+  color: var(--marinho);
+  outline: none;
+}
+
 .aviso-flutuante--erro .icone {
   color: var(--branco);
 }

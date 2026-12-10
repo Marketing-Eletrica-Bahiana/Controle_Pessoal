@@ -76,6 +76,9 @@ fornecedores, eletricistas do CAE, listas de presença com check-in pelo celular
     "Listas").
 24. (Feita em 10/12/2026, a pedido: "uma forma de encontrarmos facilmente todos os funcionários que completam 5, 10, 15
     e 20 anos de empresa no ano selecionado") Parte "Tempo de casa" em Aniversariantes (ver "Tempo de casa").
+25. (Feita em 10/12/2026, a pedido: "Preciso da possibilidade de excluir uma pessoa de uma lista. Por exemplo, caso eu
+    insira a pessoa sem querer, preciso excluir ela dessa lista sem prejuízos") Tirar da lista com "Desfazer" (ver
+    "Listas").
 
 A pessoa autorizou fazer as etapas 2 a 6 em sequência, sem pedir aprovação entre elas, depois de
 conferida a integração da Etapa 1.
@@ -284,6 +287,14 @@ Tela em `js/telas/listas.js` (visão geral e página da lista) com as partes em 
 - Convocados (admin): colaboradores um a um, setor inteiro ou loja inteira (só ativos e quem ainda
   não está); eletricistas (busca, filtro por vendedor, "Marcar todos os mostrados"); pessoa de
   fornecedor (marca + nome, várias seguidas). A marca entra sozinha em `fornecedores` da lista.
+- Tirar da lista (Etapa 25, só admin, porque as regras só deixam o admin apagar presenças): lixeira na tabela de
+  Convocados (que ganhou busca pelo nome, campo fixo e tabela refeita à parte para não perder o foco) e botão "Tirar da
+  lista" (`perigo-claro`, à esquerda) na janela aberta pelo nome no check-in. Os dois usam `tirarDaLista`
+  (`js/telas/listas/tirar.js`): confirmação com `textoDeTirarDaLista` (o que sai junto: check-in com a hora, situação,
+  observação), `removerPresenca` e aviso com "Desfazer" (`avisar(texto, { acao })`, botão
+  `.aviso-flutuante__acao`, 10 s), que chama `devolverPresenca` (grava `dadosParaDevolver(p)` no mesmo ID). Não mexe
+  no cadastro nem em `fornecedores` da lista (a marca pode ter sido escolhida no Editar); quem a planilha cadastrou em
+  Outras pessoas continua lá.
 - Check-in (admin e organizador, celular): busca grande, filtros Todos/Faltam/Presentes, contador
   "presentes / convocados" (convocados presentes sobre convocados) e "+ N não convocados", barra
   presa no topo (abaixo do cabeçalho, medido em `--altura-cabecalho`). Botão grande; "Desfazer".

@@ -7,7 +7,7 @@ import {
   historicoDaPessoa, idDaPresenca, linhasCompleta, linhasPresentes, listasDaMarca, marcaDaPresenca, nomeComFuncao, nomeDoArquivoDaLista, ondeE,
   pessoasNaLista, presencaDeColaborador,
   presencaDeConvidado, presencaDeEletricista, presencaDeFornecedor, presencaDeOutraPessoa, presencasParaCheckin, quandoE, resultadoNaLista,
-  resumoDaLista, tipoDaPresenca, validarLista,
+  resumoDaLista, tipoDaPresenca, validarLista, textoDeTirarDaLista, dadosParaDevolver,
 } from '../js/lib/listas.js'
 
 const hora = (h, m) => new Date(Date.UTC(2026, 10, 5, h + 3, m))
@@ -115,6 +115,20 @@ describe('listas: presenças', () => {
     assert.equal(linhasCompleta(presencas, { sorteio: true }).find((l) => l[0] === 'Eva').at(-1), 'Sim')
     assert.deepEqual(CABECALHO_SORTEIO[0], 'Nome')
     assert.deepEqual(linhasDoSorteio(presencas), [['Bia', 'Colaborador', 'RH · Aracaju'], ['Caio', 'Prestador de serviço', '']])
+  })
+})
+
+describe('listas: tirar da lista', () => {
+  it('diz o que sai junto e devolve a mesma presença no Desfazer', () => {
+    const [semNada, comCheckin, , eletricista] = presencas
+    assert.equal(textoDeTirarDaLista(semNada), 'Vítor Vendas sai só desta lista. Os cadastros e as outras listas não mudam. Logo depois, dá para desfazer.')
+    assert.match(textoDeTirarDaLista(comCheckin), /Também sai o check-in das 08:05\./)
+    assert.match(textoDeTirarDaLista({ ...eletricista, observacao: 'Chegou atrasado' }), /Também saem o check-in das 09:30 e a observação\./)
+    assert.match(textoDeTirarDaLista({ ...semNada, status: 'outros' }), /Também sai a situação "Outros"\./)
+    assert.match(textoDeTirarDaLista({ ...semNada, presente: true, horaCheckin: null }), /Também sai o check-in\./)
+    const devolvida = dadosParaDevolver(comCheckin)
+    assert.equal('id' in devolvida, false)
+    assert.deepEqual({ id: comCheckin.id, ...devolvida }, comCheckin)
   })
 })
 
