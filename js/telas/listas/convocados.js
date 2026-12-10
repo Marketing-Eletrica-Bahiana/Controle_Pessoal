@@ -7,7 +7,7 @@ import { mensagemDeErro } from '../../lib/erros.js'
 import { vendedoresDosEletricistas } from '../../lib/eletricistas.js'
 import { FUNCOES_DO_FORNECEDOR, pessoasDoFornecedor } from '../../lib/fornecedores.js'
 import {
-  PAIS_E_MAES, TIPOS_DE_PESSOA, TODAS_AS_LOJAS, colaboradoresDoGrupo, fornecedorJaNaLista, idDaPresenca, pessoasNaLista, presencaDeColaborador,
+  PAIS_E_MAES, TIPOS_DE_PESSOA, TODAS_AS_LOJAS, colaboradoresDoGrupo, ehConvocado, fornecedorJaNaLista, idDaPresenca, pessoasNaLista, presencaDeColaborador,
   presencaDeEletricista, presencaDeFornecedor, presencaDeOutraPessoa, tipoDaPresenca,
 } from '../../lib/listas.js'
 import { GRUPOS_DE_OUTRAS_PESSOAS } from '../../lib/outrasPessoas.js'
@@ -51,8 +51,8 @@ export function montarConvocados(caixa, ctx) {
 
   function desenhar() {
     const presencas = ctx.presencas()
-    const contagem = Object.keys(TIPOS_DE_PESSOA).map((tipo) => [tipo, presencas.filter((p) => p.tipoPessoa === tipo && p.convocado).length])
-    const naoConvocados = presencas.filter((p) => !p.convocado).length
+    const contagem = Object.keys(TIPOS_DE_PESSOA).map((tipo) => [tipo, presencas.filter((p) => p.tipoPessoa === tipo && ehConvocado(p)).length])
+    const naoConvocados = presencas.filter((p) => !ehConvocado(p)).length
     trocar(
       topo,
       admin &&
@@ -91,7 +91,7 @@ export function montarConvocados(caixa, ctx) {
         colunas: [
           { rotulo: 'Nome', principal: true, celula: (p) => [el('span', { class: 'tabela__nome' }, p.nome), el('span', { class: 'tabela__detalhe' }, p.detalhe)] },
           { rotulo: 'Tipo', celula: tipoDaPresenca },
-          { rotulo: 'Convocado', celula: (p) => (p.convocado ? 'Sim' : etiqueta('Não convocado', 'alerta')) },
+          { rotulo: 'Convocado', celula: (p) => (ehConvocado(p) ? 'Sim' : etiqueta('Não convocado', 'alerta')) },
           { rotulo: 'Presente', celula: (p) => (p.presente ? etiqueta('Presente', 'forte') : 'Não') },
           { rotulo: 'Sorteio', celula: (p) => marcaDoSorteio(p, { listaId: ctx.lista().id, podeMarcar: admin }) },
           admin && {

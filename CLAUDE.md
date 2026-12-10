@@ -168,6 +168,11 @@ Nomes exatos (as regras dependem deles):
   que alguém toca no botão Sorteio), `fornecedorId`,
   `convocado`, `presente`, `horaCheckin`, `checkinPor` (nome de quem fez o check-in). Colaborador, eletricista e outra
   pessoa usam o ID `colaborador_{id}`, `eletricista_{id}` e `outro_{id}`: a mesma pessoa nunca entra duas vezes.
+  Convocado na tela e nas contas é `ehConvocado(p)` (`js/lib/listas.js`): o campo `convocado` ou `tipoPessoa`
+  `"fornecedor"` / `"outro"`, que contam sempre como convocados (10/12/2026, a pedido: "se eu coloco uma pessoa em uma
+  lista, seja ela de Outras pessoas ou Fornecedores, ela é convocada"). O gravado continua `false` quando a pessoa
+  entra pelo check-in (a regra do organizador exige `convocado == false` ao criar), por isso nunca ler `p.convocado`
+  direto.
 - O app só grava os campos acima (as regras publicadas podem conferir os nomes).
 
 ## Colaboradores (Etapa 2)
@@ -547,8 +552,13 @@ filtro troca o tipo); a observação é a dos controles de aniversariantes (as o
   Editar); no mesmo dia ela não achou a opção no check-in e pediu "coloque um botão 'Sorteio' do lado do Check-in", e
   a caixa saiu: o sorteio vale em toda lista e `temSorteio` (que pode existir em listas gravadas nesse intervalo) não
   é mais lido. Presença `sorteio` (`true`/`false`, gravado só quando alguém troca; `marcarSorteio`, sem esperar o
-  servidor). `participaDoSorteio(p)`: vale o campo; sem ele, todos participam menos `tipoPessoa: "outro"` (Diretoria,
-  prestadores e o grupo Outro começam fora, escolha dela). `js/telas/listas/sorteio.js`: `botaoDoSorteio` (check-in:
+  servidor). Desde 10/12/2026 (a pedido: "todo fornecedor ou Outras pessoas sempre que eu adicionar na lista já venha
+  com a opção de fora do sorteio marcada. Essa opção só vai servir para colaboradores ou eletricistas"):
+  `podeEntrarNoSorteio(p)` só para `colaborador` e `eletricista`; `participaDoSorteio(p)` = pode entrar e
+  `sorteio !== false` (os demais, inclusive convidado, ficam sempre fora, mesmo com `sorteio: true` gravado antes);
+  para eles `botaoDoSorteio` e `marcaDoSorteio` mostram só a etiqueta "Fora do sorteio", e "Tirar todos" / "Pôr
+  todos" (`marcarSorteioDeTodos`) só contam e mudam colaboradores e eletricistas. Convidado ficar fora foi leitura
+  minha da frase. `js/telas/listas/sorteio.js`: `botaoDoSorteio` (check-in:
   botão "Sorteio" em `.checkin__botoes-da-pessoa`, ao lado do Check-in ou do Desfazer; `--sim` azul com
   `circle-check`, `--nao` vermelho com `circle-x` e texto riscado; no celular, um embaixo do outro) para quem pode
   marcar a situação (organizador na lista aberta, admin sempre; regra com `sorteio` nas chaves do organizador); quem

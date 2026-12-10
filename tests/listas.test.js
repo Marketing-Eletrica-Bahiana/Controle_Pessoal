@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
   CABECALHO_COMPLETA, CABECALHO_PRESENTES, CABECALHO_SORTEIO, cabecalhoCompleta, cabecalhoPresentes, linhasDoSorteio, participaDoSorteio,
-  rotuloDoSorteio, LOCAIS, PAIS_E_MAES, TODAS_AS_LOJAS, colaboradoresDoGrupo, contarPresencas, ehAcaoDeEndomarketing,
+  rotuloDoSorteio, podeEntrarNoSorteio, ehConvocado, LOCAIS, PAIS_E_MAES, TODAS_AS_LOJAS, colaboradoresDoGrupo, contarPresencas, ehAcaoDeEndomarketing,
   ehDaLoja, ehDoTipo, SITUACOES_DO_CHECKIN, contaComoFalta, limparObservacao, mudancaDeSituacao, situacaoDaPresenca, situacaoNoCheckin, ehListaDeAniversario, filtrarListas, fornecedorJaNaLista, funcaoDaPresenca,
   historicoDaPessoa, idDaPresenca, linhasCompleta, linhasPresentes, listasDaMarca, marcaDaPresenca, nomeComFuncao, nomeDoArquivoDaLista, ondeE,
   pessoasNaLista, presencaDeColaborador,
@@ -100,21 +100,43 @@ describe('listas: presenças', () => {
   it('sorteio: quem participa, colunas das planilhas e lista do sorteio', () => {
     const colaborador = { ...presencaDeColaborador({ id: 'c1', nome: 'Bia', setor: 'RH', loja: 'Aracaju' }), presente: true }
     const diretor = { ...presencaDeOutraPessoa({ id: 'o1', nome: 'Ana Diretora', grupo: 'Diretoria' }), presente: true }
-    const prestadorNoSorteio = { ...presencaDeOutraPessoa({ id: 'o2', nome: 'Caio', grupo: 'Prestador de serviço' }), presente: true, sorteio: true }
+    // Prestador marcado no sorteio antes da regra de 10/12/2026: continua fora (só colaborador e eletricista entram).
+    const prestadorMarcado = { ...presencaDeOutraPessoa({ id: 'o2', nome: 'Caio', grupo: 'Prestador de serviço' }), presente: true, sorteio: true }
     const colaboradorFora = { ...presencaDeColaborador({ id: 'c2', nome: 'Davi', setor: 'RH', loja: 'Aracaju' }), presente: true, sorteio: false }
     const ausente = presencaDeColaborador({ id: 'c3', nome: 'Eva', setor: 'RH', loja: 'Aracaju' })
-    // Sem marcação: colaborador participa; Diretoria e prestadores começam fora.
-    assert.deepEqual([colaborador, diretor, prestadorNoSorteio, colaboradorFora].map(participaDoSorteio), [true, false, true, false])
+    const eletricista = { ...presencaDeEletricista({ id: 'e1', nome: 'Eli', vendedorNome: '' }), presente: true }
+    const fornecedor = { ...presencaDeFornecedor('Pat', { id: 'f1', nome: 'Marca' }), presente: true, sorteio: true }
+    const convidado = { ...presencaDeConvidado('Visita'), presente: true }
+    // Sem marcação: colaborador e eletricista participam; fornecedor, Outras pessoas e convidado ficam sempre fora.
+    assert.deepEqual(
+      [colaborador, diretor, prestadorMarcado, colaboradorFora, eletricista, fornecedor, convidado].map(participaDoSorteio),
+      [true, false, false, false, true, false, false],
+    )
+    assert.deepEqual([colaborador, eletricista, diretor, fornecedor, convidado].map(podeEntrarNoSorteio), [true, true, false, false, false])
     assert.equal(rotuloDoSorteio(diretor), 'Fora do sorteio')
-    const presencas = [colaborador, diretor, prestadorNoSorteio, colaboradorFora, ausente]
+    const presencas = [colaborador, diretor, prestadorMarcado, colaboradorFora, ausente]
     assert.deepEqual(cabecalhoPresentes(), CABECALHO_PRESENTES)
     assert.equal(cabecalhoPresentes({ sorteio: true }).at(-1), 'Participa do sorteio')
-    assert.deepEqual(linhasPresentes(presencas, { sorteio: true }).map((l) => [l[0], l.at(-1)]), [['Ana Diretora', 'Não'], ['Bia', 'Sim'], ['Caio', 'Sim'], ['Davi', 'Não']])
+    assert.deepEqual(linhasPresentes(presencas, { sorteio: true }).map((l) => [l[0], l.at(-1)]), [['Ana Diretora', 'Não'], ['Bia', 'Sim'], ['Caio', 'Não'], ['Davi', 'Não']])
     assert.equal(linhasPresentes(presencas)[0].length, CABECALHO_PRESENTES.length)
     assert.equal(cabecalhoCompleta({ sorteio: true }).length, CABECALHO_COMPLETA.length + 1)
     assert.equal(linhasCompleta(presencas, { sorteio: true }).find((l) => l[0] === 'Eva').at(-1), 'Sim')
     assert.deepEqual(CABECALHO_SORTEIO[0], 'Nome')
-    assert.deepEqual(linhasDoSorteio(presencas), [['Bia', 'Colaborador', 'RH · Aracaju'], ['Caio', 'Prestador de serviço', '']])
+    assert.deepEqual(linhasDoSorteio(presencas), [['Bia', 'Colaborador', 'RH · Aracaju']])
+  })
+
+  it('fornecedor e Outras pessoas contam sempre como convocados', () => {
+    // Entraram pelo check-in como "não convocado" (convocado: false gravado), mas contam como convocados.
+    const prestador = { ...presencaDeOutraPessoa({ id: 'o1', nome: 'André', grupo: 'Prestador de serviço' }, false), presente: true }
+    const palestrante = { ...presencaDeFornecedor('Pat', { id: 'f1', nome: 'Marca' }), convocado: false, presente: false }
+    const visita = { ...presencaDeConvidado('Visita'), presente: true }
+    const colaborador = { ...presencaDeColaborador({ id: 'c1', nome: 'Bia', setor: 'RH', loja: 'Aracaju' }, false), presente: true }
+    assert.deepEqual([prestador, palestrante, visita, colaborador].map(ehConvocado), [true, true, false, false])
+    assert.deepEqual(contarPresencas([prestador, palestrante, visita, colaborador]), {
+      convocados: 2, presentesConvocados: 1, naoConvocadosPresentes: 2, presentes: 3, ausentes: 1, taxa: 50,
+    })
+    assert.equal(linhasCompleta([prestador])[0][3], 'Sim')
+    assert.equal(resultadoNaLista({ tipo: 'Evento', status: 'aberta', data: '2026-12-18' }, prestador), 'Compareceu')
   })
 })
 

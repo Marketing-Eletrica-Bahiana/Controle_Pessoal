@@ -4,8 +4,8 @@ import { adicionarNaoConvocado, marcarPresenca, marcarSituacao, marcarSorteioDeT
 import { formatarHora } from '../../lib/datas.js'
 import { mensagemDeErro } from '../../lib/erros.js'
 import {
-  LIMITE_DA_OBSERVACAO, SITUACOES_DO_CHECKIN, avisoDosParticipantes, contarPresencas, idDaPresenca, limparObservacao, presencaDeColaborador,
-  participaDoSorteio, presencaDeConvidado, presencaDeEletricista, presencaDeOutraPessoa, presencasParaCheckin, rotuloDaSituacao,
+  LIMITE_DA_OBSERVACAO, SITUACOES_DO_CHECKIN, avisoDosParticipantes, contarPresencas, ehConvocado, idDaPresenca, limparObservacao,
+  participaDoSorteio, podeEntrarNoSorteio, presencaDeColaborador, presencaDeConvidado, presencaDeEletricista, presencaDeOutraPessoa, presencasParaCheckin, rotuloDaSituacao,
   separarParticipantes, situacaoNoCheckin, tipoDaPresenca,
 } from '../../lib/listas.js'
 import { combinaBusca, compararTexto, formatarNumero, limparEspacos, plural } from '../../lib/texto.js'
@@ -148,7 +148,7 @@ export function montarCheckin(caixa, ctx) {
         'div',
         { class: 'checkin__info' },
         nome,
-        el('span', { class: 'checkin__detalhe' }, etiqueta(tipoDaPresenca(p)), !p.convocado && etiqueta('Não convocado', 'alerta'), p.detalhe),
+        el('span', { class: 'checkin__detalhe' }, etiqueta(tipoDaPresenca(p)), !ehConvocado(p) && etiqueta('Não convocado', 'alerta'), p.detalhe),
         p.observacao && el('span', { class: 'checkin__observacao' }, icone('message-circle'), p.observacao),
       ),
       el(
@@ -183,10 +183,12 @@ export function montarCheckin(caixa, ctx) {
   const sorteio = (p, podeFazer) => botaoDoSorteio(p, { listaId: ctx.lista().id, podeMarcar: podeMarcarSituacao(podeFazer) })
 
   // "Tirar todos do sorteio" / "Pôr todos no sorteio" (pedido de 02/12/2026): toda a lista de uma vez, com confirmação.
-  // Cada botão só aparece quando tem alguém para mudar.
+  // Só colaboradores e eletricistas entram na conta (os outros ficam sempre fora). Cada botão só aparece quando tem
+  // alguém para mudar.
   function botoesDoSorteioDeTodos(presencas) {
-    const dentro = presencas.filter(participaDoSorteio).length
-    const fora = presencas.length - dentro
+    const podem = presencas.filter(podeEntrarNoSorteio)
+    const dentro = podem.filter(participaDoSorteio).length
+    const fora = podem.length - dentro
     const acao = (participa, quantos) => {
       const b = botao({
         texto: participa ? 'Pôr todos no sorteio' : 'Tirar todos do sorteio',
@@ -196,7 +198,7 @@ export function montarCheckin(caixa, ctx) {
           const ok = await confirmar({
             titulo: participa ? 'Pôr todos no sorteio' : 'Tirar todos do sorteio',
             texto: participa
-              ? `${plural(quantos, 'pessoa que está fora entra', 'pessoas que estão fora entram')} no sorteio, inclusive a Diretoria e os prestadores de serviço. Depois dá para tirar uma por uma no botão Sorteio.`
+              ? `${plural(quantos, 'colaborador ou eletricista que está fora entra', 'colaboradores e eletricistas que estão fora entram')} no sorteio. Fornecedores e Outras pessoas continuam fora. Depois dá para tirar um por um no botão Sorteio.`
               : `${plural(quantos, 'pessoa sai', 'pessoas saem')} do sorteio. Depois dá para pôr uma por uma no botão Sorteio.`,
             botaoSim: participa ? 'Pôr todos' : 'Tirar todos',
           })

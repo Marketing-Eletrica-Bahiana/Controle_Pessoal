@@ -105,10 +105,10 @@ Na lista e nas planilhas baixadas, o tipo da pessoa aparece como o grupo (Direto
 ## Sorteio na lista (festa de final de ano)
 
 1. No **check-in** de qualquer lista, cada pessoa tem o botão **Sorteio** ao lado do **Check-in** (no celular, embaixo
-   dele). **Azul com o visto**: participa. **Vermelho, com X e riscado**: fica fora. Um toque troca. Colaboradores (e
-   eletricistas, pessoas de fornecedor e convidados) começam no sorteio; a Diretoria e os prestadores de serviço
-   começam fora. A Organização também pode trocar, com a lista aberta. Em Convocados, a coluna **Sorteio** faz o
-   mesmo.
+   dele). **Azul com o visto**: participa. **Vermelho, com X e riscado**: fica fora. Um toque troca. **Só colaboradores
+   e eletricistas** entram no sorteio (começam dentro). Pessoas de fornecedor, de Outras pessoas (Diretoria,
+   prestadores de serviço) e convidados ficam **sempre fora**: no lugar do botão aparece só "Fora do sorteio". A
+   Organização também pode trocar, com a lista aberta. Em Convocados, a coluna **Sorteio** faz o mesmo.
 2. Ao baixar, **Baixar presentes** e **Baixar lista completa** trazem a coluna **Participa do sorteio** (Sim ou Não).
    **Baixar lista do sorteio** traz só quem está presente e participa, com o Nome na primeira coluna, pronto para o
    sorteador.
@@ -307,6 +307,10 @@ entre no GitHub com uma conta que tenha acesso à organização Marketing-Eletri
 
 A mais recente primeiro. Cada alteração entra aqui no mesmo envio em que vai para o site.
 
+- **10/12/2026**: pessoa de **fornecedor** e de **Outras pessoas** conta sempre como **convocada**, mesmo quando entra
+  pelo check-in em "Adicionar participante não convocado" (vale também para quem já estava nas listas). E o
+  **sorteio** passa a ser só para **colaboradores e eletricistas**: fornecedores, Outras pessoas e convidados ficam
+  sempre fora, sem o botão.
 - **10/12/2026**: no check-in, **Adicionar participante não convocado > Já cadastrado** aceita **várias pessoas de uma
   vez**: busque, marque, busque o próximo e toque em **Adicionar com check-in**.
 - **10/12/2026**: **tirar uma pessoa da lista** sem afetar o resto: lixeira em Convocados (que ganhou busca pelo nome)

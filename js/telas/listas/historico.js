@@ -3,7 +3,7 @@ import { fonte } from '../../dados/fontes.js'
 import { historicoDaPessoa as lerHistorico, pessoasDaMarca } from '../../dados/listas.js'
 import { formatarData } from '../../lib/datas.js'
 import { mensagemDeErro } from '../../lib/erros.js'
-import { historicoDaPessoa as montarHistorico, listasDaMarca, nomeComFuncao, resultadoNaLista } from '../../lib/listas.js'
+import { ehConvocado, historicoDaPessoa as montarHistorico, listasDaMarca, nomeComFuncao, resultadoNaLista } from '../../lib/listas.js'
 import { plural } from '../../lib/texto.js'
 import { aviso, bloco, carregando, etiqueta, indicadores, tabela } from '../../ui/componentes.js'
 import { el, trocar } from '../../ui/dom.js'
@@ -58,7 +58,7 @@ export function historicoDaPessoa(caixa, { tipo, id }) {
               { rotulo: 'Lista', principal: true, celula: (h) => linkDaLista(h.lista) },
               { rotulo: 'Tipo', celula: (h) => h.lista.tipo },
               { rotulo: 'Data', classe: 'numero', celula: (h) => formatarData(h.lista.data) },
-              { rotulo: 'Convocado', celula: (h) => (h.presenca.convocado ? 'Sim' : 'Não') },
+              { rotulo: 'Convocado', celula: (h) => (ehConvocado(h.presenca) ? 'Sim' : 'Não') },
               {
                 rotulo: 'Resultado',
                 celula: (h) => {

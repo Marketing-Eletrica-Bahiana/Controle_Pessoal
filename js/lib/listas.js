@@ -67,10 +67,20 @@ export function validarLista(entrada) {
 }
 
 // Sorteio (pedido de 27/11/2026, festa de final de ano): em toda lista, o botão "Sorteio" ao lado do Check-in marca se a
-// pessoa participa, e as planilhas dizem quem participa. Sem marcação, colaboradores e os demais participam; quem vem
-// de Outras pessoas (Diretoria, prestadores de serviço) começa fora.
-export const participaDoSorteio = (p) => (typeof p?.sorteio === 'boolean' ? p.sorteio : p?.tipoPessoa !== 'outro')
+// pessoa participa, e as planilhas dizem quem participa. Desde 10/12/2026 ("essa opção só vai servir para colaboradores
+// ou eletricistas"), só colaborador e eletricista podem entrar: começam no sorteio e o botão troca. Fornecedor, Outras
+// pessoas e convidado ficam sempre fora, sem botão.
+const TIPOS_DO_SORTEIO = ['colaborador', 'eletricista']
+export const podeEntrarNoSorteio = (p) => TIPOS_DO_SORTEIO.includes(p?.tipoPessoa)
+export const participaDoSorteio = (p) => podeEntrarNoSorteio(p) && p.sorteio !== false
 export const rotuloDoSorteio = (p) => (participaDoSorteio(p) ? 'No sorteio' : 'Fora do sorteio')
+
+// Convocado: quem o admin chamou para a lista. Pessoa de fornecedor e de Outras pessoas está sempre convocada, mesmo
+// quando entrou pelo check-in em "Adicionar participante não convocado" (pedido de 10/12/2026: "se eu coloco uma pessoa
+// em uma lista, seja ela de Outras pessoas ou Fornecedores, ela é convocada"). O campo gravado não muda: a regra vale na
+// leitura, então serve também para quem já está nas listas.
+const SEMPRE_CONVOCADOS = ['fornecedor', 'outro']
+export const ehConvocado = (p) => Boolean(p?.convocado) || SEMPRE_CONVOCADOS.includes(p?.tipoPessoa)
 
 export function filtrarListas(listas, { busca = '', tipo = '', situacao = '', ano = '' } = {}) {
   return listas
@@ -248,7 +258,7 @@ export function contarPresencas(presencas) {
   let presentesConvocados = 0
   let naoConvocadosPresentes = 0
   for (const p of presencas) {
-    if (p.convocado) {
+    if (ehConvocado(p)) {
       convocados++
       if (p.presente) presentesConvocados++
     } else if (p.presente) naoConvocadosPresentes++
@@ -280,8 +290,8 @@ function setorDaPresenca(p, colaboradoresPorId) {
 export function resumoDaLista(lista, presencas, colaboradores = []) {
   const porNome = (a, b) => compararTexto(a.nome, b.nome)
   const presentes = presencas.filter((p) => p.presente).sort(porNome)
-  const ausentes = presencas.filter((p) => p.convocado && !p.presente).sort(porNome)
-  const naoConvocados = presencas.filter((p) => !p.convocado && p.presente).sort(porNome)
+  const ausentes = presencas.filter((p) => ehConvocado(p) && !p.presente).sort(porNome)
+  const naoConvocados = presencas.filter((p) => !ehConvocado(p) && p.presente).sort(porNome)
   let comercialFaltou = []
   if (lista?.tipo === 'Treinamento Comercial') {
     const porId = new Map(colaboradores.map((c) => [c.id, c]))
@@ -327,7 +337,7 @@ export const linhasCompleta = (presencas, { sorteio = false } = {}) =>
       p.nome,
       tipoDe(p),
       p.detalhe ?? '',
-      simOuNao(p.convocado),
+      simOuNao(ehConvocado(p)),
       simOuNao(p.presente),
       horaDe(p),
       p.presente ? p.checkinPor ?? '' : '',
@@ -369,7 +379,7 @@ export const STATUS_ANIVERSARIO = {
 // "Outros"), "Ainda não chegou", "Faltou" ou, no controle de aniversariantes, o status marcado.
 export function resultadoNaLista(lista, presenca) {
   if (ehListaDeAniversario(lista)) return STATUS_ANIVERSARIO[presenca.status] ?? 'Pendente'
-  if (presenca.presente) return presenca.convocado ? 'Compareceu' : 'Veio sem convite'
+  if (presenca.presente) return ehConvocado(presenca) ? 'Compareceu' : 'Veio sem convite'
   const marcada = situacaoNoCheckin(presenca)
   if (marcada) return rotuloDaSituacao(marcada)
   return lista.status === 'aberta' && lista.data >= hojeISO() ? 'Ainda não chegou' : 'Faltou'
@@ -386,7 +396,7 @@ export function situacaoDaPresenca(lista, presenca) {
 // marcação. "Outros" e "Pendente" do controle não são falta.
 export function contaComoFalta(lista, presenca) {
   const situacao = situacaoDaPresenca(lista, presenca)
-  return Boolean(presenca.convocado) && (situacao === 'nao_participou' || (situacao === 'pendente' && !ehListaDeAniversario(lista)))
+  return ehConvocado(presenca) && (situacao === 'nao_participou' || (situacao === 'pendente' && !ehListaDeAniversario(lista)))
 }
 
 export const listasDaMarca = (fornecedorId, listas) =>
