@@ -74,6 +74,8 @@ fornecedores, eletricistas do CAE, listas de presença com check-in pelo celular
 23. (Feita em 27/11/2026, a pedido) Na importação de planilha da lista, quem não foi achado vem marcado para ser
     cadastrado em Outras pessoas (com o grupo escolhido na linha) e entrar na lista; desmarcado, fica de fora (ver
     "Listas").
+24. (Feita em 10/12/2026, a pedido: "uma forma de encontrarmos facilmente todos os funcionários que completam 5, 10, 15
+    e 20 anos de empresa no ano selecionado") Parte "Tempo de casa" em Aniversariantes (ver "Tempo de casa").
 
 A pessoa autorizou fazer as etapas 2 a 6 em sequência, sem pedir aprovação entre elas, depois de
 conferida a integração da Etapa 1.
@@ -322,7 +324,7 @@ Telas em `js/telas/aniversariantes.js` (mês) e `js/telas/aniversariantes/` (`co
 `js/dados/aniversariantes.js`.
 
 - Endereços: `#/aniversariantes` (mês escolhido, abre no mês atual, guardado ao navegar),
-  `#/aniversariantes/historico` e `#/aniversariantes/controle/{id}`. Uma lista de aniversário
+  `#/aniversariantes/tempo-de-casa` (Etapa 24), `#/aniversariantes/historico` e `#/aniversariantes/controle/{id}`. Uma lista de aniversário
   aberta pela aba Listas vai direto para a tela de status (nunca para o check-in comum).
 - Do mês: colaboradores ativos com `nascimentoMes` do mês, por dia. De empresa: ativos com mês de
   admissão igual e pelo menos um ano de casa no ano escolhido (mostra "N anos"). Quem faz hoje
@@ -349,6 +351,22 @@ Telas em `js/telas/aniversariantes.js` (mês) e `js/telas/aniversariantes/` (`co
 - Planilha do mês (`Aniversariantes Mês-AAAA.xlsx`): abas "Aniversariantes" e "Aniversário de
   empresa" com o status do controle ("Controle não gerado" quando não existe). O controle também
   tem "Baixar planilha" própria.
+
+## Tempo de casa (Etapa 24)
+
+- Parte "Tempo de casa" da aba Aniversariantes (`js/telas/aniversariantes/marcos.js`, aba entre "Do mês" e
+  "Histórico" em `cabecalhoDaAba`). Regras em `js/lib/aniversariantes.js` (com testes): `MARCOS_DE_CASA` (`[5, 10, 15,
+  20]`, a única lista dos marcos: para incluir 25 ou 30, é só acrescentar), `ehMarcoDeCasa`, `marcosDeCasa`
+  (ativos com `admissao`, anos = ano escolhido menos o ano da admissão, na ordem das datas no ano), `filtrarMarcos`,
+  `contarMarcos`, `CABECALHO_DOS_MARCOS`, `linhaDoMarco` e `nomeDoArquivoDosMarcos`.
+- Usa o mesmo `periodo.ano` da parte "Do mês" (`aniversariantes/comum.js`): trocar o ano numa parte troca na outra.
+  Seletor só de ano (setinhas, caixa e "Ano atual") e "Baixar lista" (`Tempo de casa 5 10 15 20 anos em AAAA.xlsx`, ou
+  `Tempo de casa N anos em AAAA.xlsx` com o marco filtrado; colunas Data, Nome, Tempo de casa, Setor, Loja, Admissão).
+- Filtros guardados ao navegar: busca pelo nome, marco e loja. Cartões por marco (contam com a loja e a busca, sem o
+  filtro de marco) e um bloco por marco (só o escolhido quando há filtro), com Data, Nome (link para a ficha, "Hoje!"
+  no dia), Setor, Loja e Admissão. Só leitura: admin e organizador veem igual, sem gravação nem mudança de regras.
+- Na parte "Do mês", a coluna "Tempo de casa" mostra os marcos como etiqueta `marinho`.
+- Testado na demonstração com admissões trocadas só no navegador (a semente tem todos com 2020-03-01).
 
 ## Pais e mães e Ramal (Etapa 7)
 

@@ -1,4 +1,4 @@
-// Partes da aba Aniversariantes usadas pelas três telas (mês, controle e histórico) e pela parte Participação da
+// Partes da aba Aniversariantes usadas pelas telas (mês, tempo de casa, controle e histórico) e pela parte Participação da
 // aba Colaboradores (ranking dos aniversariantes).
 import { STATUS_ANIVERSARIO, observacoesDaPessoa } from '../../lib/aniversariantes.js'
 import { partesDeHoje } from '../../lib/datas.js'
@@ -55,6 +55,7 @@ export function cabecalhoDaAba(ativa) {
     }),
     abas([
       { rotulo: 'Do mês', icone: 'calendar-days', href: '#/aniversariantes', ativo: ativa === 'mes' },
+      { rotulo: 'Tempo de casa', icone: 'trophy', href: '#/aniversariantes/tempo-de-casa', ativo: ativa === 'marcos' },
       { rotulo: 'Histórico', icone: 'history', href: '#/aniversariantes/historico', ativo: ativa === 'historico' },
     ]),
   ]

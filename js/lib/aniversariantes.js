@@ -3,7 +3,7 @@
 import { formatarWhatsapp } from './contato.js'
 import { formatarDiaMes, formatarMesAno, nomeDoMes } from './datas.js'
 import { STATUS_ANIVERSARIO, detalheDoColaborador } from './listas.js'
-import { compararTexto } from './texto.js'
+import { combinaBusca, compararTexto } from './texto.js'
 
 export const TIPO_MES = 'Aniversariantes do mês'
 export const TIPO_EMPRESA = 'Aniversário de empresa'
@@ -158,3 +158,43 @@ export function abasDoMes({ mes, ano, doMes, deEmpresa, statusMes, statusEmpresa
 }
 
 export const nomeDoArquivoDoMes = (mes, ano) => `Aniversariantes ${nomeDoMes(mes)}-${ano}`
+
+// Marcos de tempo de casa (Etapa 24): quem completa 5, 10, 15 ou 20 anos de empresa no ano escolhido. Esta lista é a
+// única dos marcos (cartões, filtro, blocos e planilha saem dela); para incluir outro marco, é só acrescentar aqui.
+export const MARCOS_DE_CASA = [5, 10, 15, 20]
+export const ehMarcoDeCasa = (anos) => MARCOS_DE_CASA.includes(anos)
+
+// Ativos com admissão que completam um dos marcos no ano, na ordem das datas do ano (depois pelo nome).
+export function marcosDeCasa(colaboradores, ano) {
+  return colaboradores
+    .filter((c) => c.ativo !== false && /^\d{4}-\d{2}-\d{2}$/.test(String(c.admissao ?? '')))
+    .map((c) => ({
+      colaborador: c,
+      anos: ano - Number(c.admissao.slice(0, 4)),
+      mes: Number(c.admissao.slice(5, 7)),
+      dia: Number(c.admissao.slice(8, 10)),
+    }))
+    .filter((a) => ehMarcoDeCasa(a.anos))
+    .sort((a, b) => a.mes - b.mes || a.dia - b.dia || compararTexto(a.colaborador.nome, b.colaborador.nome))
+}
+
+// filtros: { marco: '' ou '5', '10'..., loja, busca (pelo nome) }.
+export const filtrarMarcos = (itens, { marco = '', loja = '', busca = '' } = {}) =>
+  itens
+    .filter((a) => !marco || a.anos === Number(marco))
+    .filter((a) => !loja || a.colaborador.loja === loja)
+    .filter((a) => combinaBusca(a.colaborador.nome, busca))
+
+export const contarMarcos = (itens) => Object.fromEntries(MARCOS_DE_CASA.map((m) => [m, itens.filter((a) => a.anos === m).length]))
+
+export const CABECALHO_DOS_MARCOS = ['Data', 'Nome', 'Tempo de casa', 'Setor', 'Loja', 'Admissão']
+export const linhaDoMarco = ({ colaborador: c, anos, dia, mes }) => [
+  formatarDiaMes(dia, mes),
+  c.nome,
+  `${anos} anos`,
+  c.setor ?? '',
+  c.loja ?? '',
+  `${String(dia).padStart(2, '0')}/${String(mes).padStart(2, '0')}/${c.admissao.slice(0, 4)}`,
+]
+export const nomeDoArquivoDosMarcos = (ano, marco = '') =>
+  marco ? `Tempo de casa ${marco} anos em ${ano}` : `Tempo de casa ${MARCOS_DE_CASA.join(' ')} anos em ${ano}`

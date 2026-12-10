@@ -12,6 +12,7 @@ App interno da Elétrica Bahiana para organizar, num lugar só:
 - **Aniversariantes**: do mês (nascimento) e de empresa (tempo de casa), com o contato de cada pessoa. Quando o
   controle do mês existe, aparecem os cartões **Participou**, **Não participou** e **Outros** (quem não participou
   e tem observação, como férias ou atestado), e a tabela mostra a observação embaixo do status.
+  A parte **Tempo de casa** mostra quem completa **5, 10, 15 e 20 anos** de empresa no ano escolhido.
 - **Fornecedores**: as marcas parceiras (Soprano, Legrand, Ledvance...), com os palestrantes, representantes e
   convidados de cada uma.
 - **Eletricistas do CAE**: cadastro dos eletricistas, com o vendedor de cada um.
@@ -128,6 +129,14 @@ Quem tem acesso ao app vê os contatos; só a administração edita. Há dois je
 
 Celular abre a conversa no WhatsApp; telefone fixo abre a ligação. **Baixar lista** gera a planilha
 do que está filtrado na tela.
+
+## Quem completa 5, 10, 15 e 20 anos de empresa
+
+Em **Aniversariantes > Tempo de casa**, escolha o ano (setinhas ou a caixa do ano). Os cartões mostram quantas pessoas
+completam 5, 10, 15 e 20 anos de empresa naquele ano, e embaixo há uma lista para cada marco, na ordem das datas, com
+setor, loja e data de admissão. Dá para buscar pelo nome e filtrar por marco e por loja; **Baixar lista** gera a
+planilha do que está filtrado. Entram só colaboradores ativos que têm a data de admissão no cadastro. Na parte
+**Do mês**, quem completa um desses marcos aparece com o tempo de casa em destaque.
 
 ## Informações Pessoais
 
@@ -285,6 +294,8 @@ entre no GitHub com uma conta que tenha acesso à organização Marketing-Eletri
 
 A mais recente primeiro. Cada alteração entra aqui no mesmo envio em que vai para o site.
 
+- **10/12/2026**: em Aniversariantes, a parte **Tempo de casa** mostra quem completa **5, 10, 15 e 20 anos** de
+  empresa no ano escolhido, com filtros e **Baixar lista**. Na parte Do mês, esses marcos aparecem em destaque.
 - **02/12/2026**: no topo do check-in, ao lado de "presentes no sorteio", os botões **Tirar todos do sorteio** e
   **Pôr todos no sorteio** mudam a lista inteira de uma vez, com confirmação.
 - **27/11/2026**: no check-in, o botão **Sorteio** fica ao lado do **Check-in** de cada pessoa, em todas as listas

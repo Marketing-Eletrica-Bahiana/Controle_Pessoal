@@ -5,6 +5,7 @@ import {
   ehHoje, faltandoNoControle,
   historicoDosAniversarios, idDoControle, listaDoControle, mesDoControle, mudancaDeStatus, nomeDoArquivoDoMes, nomeDoControle,
   observacoesDaPessoa, presencaDoAniversariante,
+  CABECALHO_DOS_MARCOS, MARCOS_DE_CASA, contarMarcos, ehMarcoDeCasa, filtrarMarcos, linhaDoMarco, marcosDeCasa, nomeDoArquivoDosMarcos,
 } from '../js/lib/aniversariantes.js'
 
 const colaboradores = [
@@ -95,5 +96,48 @@ describe('aniversariantes', () => {
     ])
     assert.deepEqual(abas[1].linhas, [['05/11', 'Ana', 'Comercial', 'Aracaju', '(71) 99999-8888', 'ana@exemplo.com', 6, 'Controle não gerado', '']])
     assert.equal(nomeDoArquivoDoMes(11, 2026), 'Aniversariantes Novembro-2026')
+  })
+})
+
+describe('aniversariantes: marcos de tempo de casa', () => {
+  const equipe = [
+    { id: 'm1', nome: 'Marta', setor: 'RH', loja: 'Aracaju', admissao: '2016-03-10', ativo: true },
+    { id: 'm2', nome: 'Beto', setor: 'TI', loja: 'Salvador (Matriz)', admissao: '2021-01-05', ativo: true },
+    { id: 'm3', nome: 'Ana', setor: 'TI', loja: 'Salvador (Matriz)', admissao: '2021-01-05', ativo: true },
+    { id: 'm4', nome: 'Caio', setor: 'Comercial', loja: 'Lauro de Freitas', admissao: '2006-12-01', ativo: true },
+    { id: 'm5', nome: 'Duda', setor: 'Comercial', loja: 'Aracaju', admissao: '2011-07-20', ativo: false },
+    { id: 'm6', nome: 'Eva', setor: 'Compras', loja: 'Aracaju', admissao: '2018-07-20', ativo: true },
+    { id: 'm7', nome: 'Fábio', setor: 'Compras', loja: 'Aracaju', admissao: '2001-02-28', ativo: true },
+    { id: 'm8', nome: 'Gil', setor: 'Compras', loja: 'Aracaju', admissao: null, ativo: true },
+  ]
+
+  it('só ativos que completam 5, 10, 15 ou 20 anos no ano, na ordem das datas', () => {
+    const itens = marcosDeCasa(equipe, 2026)
+    // Fábio (25 anos), Duda (desligada), Eva (8 anos) e Gil (sem admissão) ficam de fora.
+    assert.deepEqual(itens.map((a) => [a.colaborador.id, a.anos, a.dia, a.mes]), [
+      ['m3', 5, 5, 1], ['m2', 5, 5, 1], ['m1', 10, 10, 3], ['m4', 20, 1, 12],
+    ])
+    assert.deepEqual(MARCOS_DE_CASA, [5, 10, 15, 20])
+    assert.deepEqual(contarMarcos(itens), { 5: 2, 10: 1, 15: 0, 20: 1 })
+    assert.equal(ehMarcoDeCasa(25), false)
+  })
+
+  it('o ano escolhido muda quem completa cada marco', () => {
+    assert.deepEqual(marcosDeCasa(equipe, 2031).map((a) => [a.colaborador.id, a.anos]), [['m3', 10], ['m2', 10], ['m1', 15]])
+  })
+
+  it('filtra por marco, loja e nome', () => {
+    const itens = marcosDeCasa(equipe, 2026)
+    assert.deepEqual(filtrarMarcos(itens, { marco: '5' }).map((a) => a.colaborador.id), ['m3', 'm2'])
+    assert.deepEqual(filtrarMarcos(itens, { loja: 'Aracaju' }).map((a) => a.colaborador.id), ['m1'])
+    assert.deepEqual(filtrarMarcos(itens, { busca: 'cai' }).map((a) => a.colaborador.id), ['m4'])
+    assert.equal(filtrarMarcos(itens).length, 4)
+  })
+
+  it('planilha com a data no ano e a admissão completa', () => {
+    assert.deepEqual(CABECALHO_DOS_MARCOS, ['Data', 'Nome', 'Tempo de casa', 'Setor', 'Loja', 'Admissão'])
+    assert.deepEqual(linhaDoMarco(marcosDeCasa(equipe, 2026).at(-1)), ['01/12', 'Caio', '20 anos', 'Comercial', 'Lauro de Freitas', '01/12/2006'])
+    assert.equal(nomeDoArquivoDosMarcos(2026), 'Tempo de casa 5 10 15 20 anos em 2026')
+    assert.equal(nomeDoArquivoDosMarcos(2026, '10'), 'Tempo de casa 10 anos em 2026')
   })
 })

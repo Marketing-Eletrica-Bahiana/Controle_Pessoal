@@ -1,11 +1,11 @@
-// Aba Aniversariantes. Endereços: #/aniversariantes (mês escolhido), #/aniversariantes/historico e
-// #/aniversariantes/controle/{id} (tela de status do controle do mês).
+// Aba Aniversariantes. Endereços: #/aniversariantes (mês escolhido), #/aniversariantes/tempo-de-casa (marcos de 5, 10,
+// 15 e 20 anos no ano), #/aniversariantes/historico e #/aniversariantes/controle/{id} (tela de status do controle do mês).
 import { gerarControle, incluirNoControle } from '../dados/aniversariantes.js'
 import { ouvirFontes } from '../dados/fontes.js'
 import { ouvirPresencas } from '../dados/listas.js'
 import {
   ROTULO_DA_CATEGORIA, TIPO_EMPRESA, TIPO_MES, abasDoMes, aniversariantesDoMes, aniversariosDeEmpresa, categoriaDoAniversario,
-  contarCategorias, ehHoje, faltandoNoControle, idDoControle, nomeDoArquivoDoMes, temObservacao,
+  contarCategorias, ehHoje, ehMarcoDeCasa, faltandoNoControle, idDoControle, nomeDoArquivoDoMes, temObservacao,
 } from '../lib/aniversariantes.js'
 import { NOMES_MESES, formatarDiaMes, formatarMesAno, partesDeHoje } from '../lib/datas.js'
 import { mensagemDeErro } from '../lib/erros.js'
@@ -22,10 +22,12 @@ import { VARIANTE_DO_STATUS, cabecalhoDaAba, periodo } from './aniversariantes/c
 import { contatosDoColaborador } from './colaboradores/contatos.js'
 import { montarControle } from './aniversariantes/controle.js'
 import { montarHistorico } from './aniversariantes/historico.js'
+import { montarMarcos } from './aniversariantes/marcos.js'
 
 export function montar(raiz, contexto) {
   const [parte, id] = contexto.params
   if (parte === 'historico') return montarHistorico(raiz, contexto)
+  if (parte === 'tempo-de-casa') return montarMarcos(raiz, contexto)
   if (parte === 'controle' && id) return montarControle(raiz, { ...contexto, id })
   return montarMes(raiz, contexto)
 }
@@ -175,7 +177,8 @@ function montarMes(raiz, { pessoa }) {
               { rotulo: 'Contato', ordenavel: false, celula: (a) => contatosDoColaborador(a.colaborador) },
               { rotulo: 'Setor', celula: (a) => a.colaborador.setor || 'Sem setor' },
               { rotulo: 'Loja', celula: (a) => a.colaborador.loja || '' },
-              empresa && { rotulo: 'Tempo de casa', celula: (a) => plural(a.anos, 'ano', 'anos') },
+              // Marcos de 5, 10, 15 e 20 anos aparecem em destaque (ver a parte "Tempo de casa").
+              empresa && { rotulo: 'Tempo de casa', celula: (a) => (ehMarcoDeCasa(a.anos) ? etiqueta(plural(a.anos, 'ano', 'anos'), 'marinho') : plural(a.anos, 'ano', 'anos')) },
               lista && {
                 rotulo: 'Status',
                 celula: (a) => {
