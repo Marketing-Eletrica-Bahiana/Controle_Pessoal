@@ -601,6 +601,24 @@ filtro troca o tipo); a observação é a dos controles de aniversariantes (as o
   (`CABECALHO_SORTEIO`, `linhasDoSorteio`): presentes que participam, Nome na primeira coluna (o sorteador procura
   "Nome"). O sorteio em si é feito fora do site (escolha dela).
 
+## Nomes no mesmo padrão (16/12/2026)
+
+- Pedido: "eu quero que os nomes tenham o mesmo padrão de letras maiúsculas e minúsculas. Como o de Ubirajara"
+  (comparando "PATRICIA MÔNICA HONORATO DE SOUZA" com "Ubirajara Martins Costa").
+- `padronizarNome` (`js/lib/texto.js`, com testes): primeira letra de cada palavra maiúscula e o resto minúsculo
+  (`pt-BR`), de/da/do/das/dos/e minúsculas menos no começo, II/III/IV maiúsculas, maiúscula depois de hífen ou
+  apóstrofo; acentos ficam. Siglas viram palavra comum ("CAE" vira "Cae"), então só vale para nome de pessoa.
+- Usado onde o nome de pessoa entra: `validarColaborador`, importação de colaboradores e de desligados,
+  `validarEletricista` e importação de eletricistas, `validarOutraPessoa` e importação de Outras pessoas,
+  `validarPessoaDoFornecedor` e o `contatoNome` da marca, `presencaDeFornecedor`, `presencaDeConvidado` e o nome lido
+  na planilha da lista (`prepararPlanilhaDaLista`). Nome de marca, de lista e de usuário não mudam.
+- Nomes antigos: bloco "Padronizar nomes" no fim da tela de Usuários (só admin; `js/telas/padronizarNomes.js`).
+  "Conferir nomes" lê tudo (`lerNomesParaPadronizar`: colaboradores, eletricistas, outrasPessoas, fornecedores e as
+  presenças de todas as listas por `lerGrupo('presencas')`) e `mudancasDeNomes` (`js/lib/padronizarNomes.js`, com
+  testes) devolve as operações (nome; `vendedorNome` do eletricista; `pessoas` e `contatoNome` da marca; nome da
+  presença em `listas/{paiId}/presencas/{id}`), a contagem por parte e até 5 exemplos. "Padronizar" grava com
+  `gravarLote` (lotes de 450, com progresso). Feito para usar uma vez; pode rodar de novo sem problema.
+
 ## Papéis
 
 - `admin`: cadastra, edita e apaga tudo e gerencia usuários.

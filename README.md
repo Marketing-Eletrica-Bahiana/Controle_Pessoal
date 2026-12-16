@@ -222,6 +222,17 @@ listas de presença e os controles de aniversário continuam mostrando o nome.
 Em qualquer tabela, clique no título de uma coluna para ordenar por ela; clique de novo para inverter. No
 celular, use o campo **Ordenar por** acima da lista. A ordem escolhida fica guardada enquanto você navega.
 
+## Nomes no mesmo padrão
+
+Os nomes de pessoas ficam todos no padrão **"Ubirajara Martins Costa"**: primeira letra de cada palavra maiúscula, o
+resto minúsculo, e "de", "da", "do", "das", "dos" e "e" em minúsculas. Quem é cadastrado ou importado (colaboradores,
+eletricistas, Outras pessoas, pessoas das marcas, convidados e nomes das planilhas das listas) já entra assim, mesmo
+que tenha sido digitado TODO EM MAIÚSCULAS.
+
+Para os nomes que já estavam gravados antes, use uma vez **Usuários > Padronizar nomes**: **Conferir nomes** mostra
+quantos estão fora do padrão (com exemplos) e **Padronizar** corrige todos de uma vez, inclusive os nomes já gravados
+nas listas. Só muda o jeito de escrever; letras e acentos ficam como estão.
+
 ## Como cadastrar um novo usuário
 
 1. Entre no app com uma conta de administração.
@@ -315,6 +326,9 @@ entre no GitHub com uma conta que tenha acesso à organização Marketing-Eletri
 
 A mais recente primeiro. Cada alteração entra aqui no mesmo envio em que vai para o site.
 
+- **16/12/2026**: **nomes no mesmo padrão** ("Ubirajara Martins Costa", nunca "PATRICIA MÔNICA HONORATO DE SOUZA"):
+  quem é cadastrado ou importado já entra assim, e em **Usuários > Padronizar nomes** a Administração corrige de uma
+  vez os nomes que já estavam gravados (cadastros, pessoas das marcas e nomes nas listas).
 - **16/12/2026**: em **Eletricistas do CAE**, saiu a **autorização LGPD** (a caixa do formulário, a coluna da tabela, a
   linha da ficha, a opção e a coluna da importação e as colunas da planilha). O WhatsApp passa a ser salvo sempre.
   O assunto deve voltar no futuro, com outra forma.

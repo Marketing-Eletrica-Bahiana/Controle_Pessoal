@@ -2,7 +2,7 @@
 import { LOJAS } from '../config.js'
 import { FORMATO_EMAIL, formatarWhatsapp, normalizarEmail, normalizarWhatsapp } from './contato.js'
 import { formatarData, formatarDiaMes, hojeISO, lerData, lerDataDaPlanilha, lerDiaMes, montarISO } from './datas.js'
-import { compararTexto, combinaBusca, limparEspacos, normalizar, paraId } from './texto.js'
+import { compararTexto, combinaBusca, limparEspacos, normalizar, padronizarNome, paraId } from './texto.js'
 
 // Níveis de liderança em ordem hierárquica. Cada um é opcional: há setores sem gerente ou sem coordenador.
 export const NIVEIS_DE_LIDERANCA = [
@@ -88,7 +88,7 @@ export const aniversarioDe = (c) => formatarDiaMes(c?.nascimentoDia, c?.nascimen
 // Validação do formulário. "aniversario" vem como "DD/MM" e "admissao" como "DD/MM/AAAA".
 export function validarColaborador(entrada, { colaboradores = [], setores = [], idAtual = null } = {}) {
   const erros = {}
-  const nome = limparEspacos(entrada.nome)
+  const nome = padronizarNome(entrada.nome)
   const setorDigitado = limparEspacos(entrada.setor)
   const setor = acharSetor(setores, setorDigitado)?.nome ?? setorDigitado
   const cargo = limparEspacos(entrada.cargo)
@@ -296,7 +296,7 @@ export function prepararImportacao({ registros, colaboradores, setores }) {
   const vistos = new Set()
   const setoresNovos = new Map()
   const itens = registros.map(({ linha, valores }) => {
-    const nome = limparEspacos(valores.nome)
+    const nome = padronizarNome(valores.nome)
     const avisos = []
     if (!nome) return { linha, nome: '', situacao: 'ignorado', dados: null, avisos: ['Linha sem nome.'] }
     const chave = normalizar(nome)
@@ -554,7 +554,7 @@ export function prepararDesligados({ registros, colaboradores }) {
   const existentes = new Map(colaboradores.map((c) => [normalizar(c.nome), c]))
   const vistos = new Set()
   const itens = registros.map(({ linha, valores }) => {
-    const nome = limparEspacos(valores.nome).slice(0, 120)
+    const nome = padronizarNome(valores.nome).slice(0, 120)
     if (!nome) return { linha, nome: '', situacao: 'ignorado', dados: null, avisos: ['Linha sem nome.'] }
     const chave = normalizar(nome)
     if (vistos.has(chave)) return { linha, nome, situacao: 'repetido', dados: null, avisos: ['Nome repetido na planilha; vale a primeira linha.'] }

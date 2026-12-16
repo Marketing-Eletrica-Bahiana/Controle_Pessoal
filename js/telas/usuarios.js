@@ -10,6 +10,7 @@ import {
   confirmar, entradaTexto, estadoVazio, etiqueta, indicadores, mostrarErros, selecao, tabela,
 } from '../ui/componentes.js'
 import { el, trocar } from '../ui/dom.js'
+import { blocoDePadronizarNomes } from './padronizarNomes.js'
 
 export function montar(raiz, { pessoa }) {
   if (!pode(pessoa, 'gerenciarUsuarios')) {
@@ -44,6 +45,8 @@ export function montar(raiz, { pessoa }) {
       resumo,
       el('div', { class: 'filtros' }, campoDeBusca.no),
       lista,
+      // Manutenção (16/12/2026): nomes gravados no padrão "Ubirajara Martins Costa".
+      blocoDePadronizarNomes(),
     ),
   )
 

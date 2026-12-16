@@ -51,7 +51,7 @@ describe('outras pessoas', () => {
     const previa = prepararImportacao({ registros, outrasPessoas: outras })
     assert.deepEqual(previa.contagem, { novos: 2, existentes: 1, repetidos: 1, ignorados: 1 })
     assert.equal(previa.itens[0].dados.grupo, 'Diretoria')
-    assert.deepEqual(previa.itens[1].dados, { nome: 'prestadora exemplo', empresa: 'Copa' })
+    assert.deepEqual(previa.itens[1].dados, { nome: 'Prestadora Exemplo', empresa: 'Copa' })
     assert.equal(previa.itens[2].dados.grupo, 'Outro')
     assert.equal(previa.itens[2].avisos.length, 2)
     let n = 0

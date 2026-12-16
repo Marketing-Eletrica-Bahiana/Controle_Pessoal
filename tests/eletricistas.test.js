@@ -141,10 +141,10 @@ describe('eletricistas: importação e lista', () => {
     assert.deepEqual(sugerirMapeamento(cabecalho, CAMPOS_DA_PLANILHA), { nome: 1, whatsapp: 3, cpf: 2, vendedor: -1, cadastradoNoCae: 4, dataCadastro: -1 })
     const comCpf = [...eletricistas, { id: 'e4', nome: 'Fábio Com CPF', cpf: '12345678909', ativo: true }]
     const linhas = [
-      { linha: 2, valores: { nome: 'Novo CAE', whatsapp: '', cpf: '987.654.321-00', cadastradoNoCae: 'Não', vendedor: '', lgpd: '', dataCadastro: '' } },
+      { linha: 2, valores: { nome: 'Novo Inscrito', whatsapp: '', cpf: '987.654.321-00', cadastradoNoCae: 'Não', vendedor: '', lgpd: '', dataCadastro: '' } },
       { linha: 3, valores: { nome: 'Carlos Eletricista', whatsapp: '', cpf: '111.222.333-44', cadastradoNoCae: 'SIM', vendedor: '', lgpd: '', dataCadastro: '' } },
-      { linha: 4, valores: { nome: 'CPF De Outro', whatsapp: '', cpf: '12345678909', cadastradoNoCae: 'talvez', vendedor: '', lgpd: '', dataCadastro: '' } },
-      { linha: 5, valores: { nome: 'CPF Curto', whatsapp: '', cpf: '123', cadastradoNoCae: '', vendedor: '', lgpd: '', dataCadastro: '' } },
+      { linha: 4, valores: { nome: 'Dono Repetido', whatsapp: '', cpf: '12345678909', cadastradoNoCae: 'talvez', vendedor: '', lgpd: '', dataCadastro: '' } },
+      { linha: 5, valores: { nome: 'Numero Curto', whatsapp: '', cpf: '123', cadastradoNoCae: '', vendedor: '', lgpd: '', dataCadastro: '' } },
     ]
     const previa = prepararImportacao({ registros: linhas, eletricistas: comCpf, colaboradores })
     assert.deepEqual([previa.itens[0].dados.cpf, previa.itens[0].dados.cadastradoNoCae], ['98765432100', 'Não'])
@@ -153,10 +153,10 @@ describe('eletricistas: importação e lista', () => {
     assert.match(previa.itens[3].avisos[0], /11 números/)
     let n = 0
     const ops = operacoesDaImportacao(previa, { novoId: () => `n${++n}`, agora: () => 'AGORA' })
-    const novo = ops.find((o) => o.dados.nome === 'Novo CAE')
+    const novo = ops.find((o) => o.dados.nome === 'Novo Inscrito')
     assert.deepEqual([novo.dados.cpf, novo.dados.cadastradoNoCae], ['98765432100', 'Não'])
     assert.deepEqual(ops.find((o) => o.caminho === 'eletricistas/e1').dados, { cpf: '11122233344', cadastradoNoCae: 'Sim' })
-    assert.deepEqual([ops.find((o) => o.dados.nome === 'CPF Curto').dados.cpf, ops.find((o) => o.dados.nome === 'CPF Curto').dados.cadastradoNoCae], ['', ''])
+    assert.deepEqual([ops.find((o) => o.dados.nome === 'Numero Curto').dados.cpf, ops.find((o) => o.dados.nome === 'Numero Curto').dados.cadastradoNoCae], ['', ''])
   })
 })
 

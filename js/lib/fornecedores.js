@@ -1,5 +1,5 @@
 // Regras dos fornecedores (marcas parceiras) e das pessoas de cada marca.
-import { compararTexto, combinaBusca, limparEspacos, normalizar } from './texto.js'
+import { compararTexto, combinaBusca, limparEspacos, normalizar, padronizarNome } from './texto.js'
 import { FORMATO_EMAIL, mascararTelefone, normalizarEmail, normalizarWhatsapp } from './contato.js'
 
 // Pessoas que a marca manda para treinamentos e eventos, guardadas no próprio documento da marca
@@ -10,7 +10,7 @@ export const FUNCOES_DO_FORNECEDOR = ['Palestrante', 'Representante', 'Convidado
 export function validarFornecedor(entrada, { fornecedores = [], idAtual = null } = {}) {
   const erros = {}
   const nome = limparEspacos(entrada.nome)
-  const contatoNome = limparEspacos(entrada.contatoNome)
+  const contatoNome = padronizarNome(entrada.contatoNome)
   const contatoEmail = String(entrada.contatoEmail ?? '').replace(/\s+/g, '').toLowerCase()
   const numeros = String(entrada.contatoTelefone ?? '').replace(/\D/g, '')
 
@@ -47,7 +47,7 @@ export const pessoasDoFornecedor = (f) =>
 // entrada: { nome, funcao, telefone, email }. Nome e função são obrigatórios; nome repetido na mesma marca não.
 export function validarPessoaDoFornecedor(entrada, { pessoas = [], idAtual = null } = {}) {
   const erros = {}
-  const nome = limparEspacos(entrada.nome)
+  const nome = padronizarNome(entrada.nome)
   const funcao = entrada.funcao ?? ''
   const telefone = normalizarWhatsapp(entrada.telefone)
   const email = normalizarEmail(entrada.email)

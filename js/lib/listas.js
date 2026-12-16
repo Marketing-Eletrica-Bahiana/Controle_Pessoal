@@ -3,7 +3,7 @@ import { LOJAS } from '../config.js'
 import { formatarData, formatarHora, hojeISO, lerData, diasEntre } from './datas.js'
 import { ehSetorComercial } from './colaboradores.js'
 import { formatarCpf, formatarWhatsapp } from './contato.js'
-import { compararTexto, combinaBusca, limparEspacos, normalizar, plural } from './texto.js'
+import { compararTexto, combinaBusca, limparEspacos, normalizar, padronizarNome, plural } from './texto.js'
 
 export const TIPOS_DE_LISTA = ['Treinamento CAE', 'Treinamento Comercial', 'Evento', 'Ação de Endomarketing', 'Outro']
 export const TIPOS_DE_ANIVERSARIO = ['Aniversariantes do mês', 'Aniversário de empresa']
@@ -246,7 +246,7 @@ export const presencaDeFornecedor = (nome, fornecedor, funcao = '') => ({
   ...base,
   tipoPessoa: 'fornecedor',
   pessoaId: '',
-  nome: limparEspacos(nome),
+  nome: padronizarNome(nome),
   detalhe: [fornecedor.nome, funcao].filter(Boolean).join(' · '),
   fornecedorId: fornecedor.id,
   convocado: true,
@@ -266,7 +266,7 @@ export const presencaDeConvidado = (nome) => ({
   ...base,
   tipoPessoa: 'convidado',
   pessoaId: '',
-  nome: limparEspacos(nome),
+  nome: padronizarNome(nome),
   detalhe: 'Convidado',
   convocado: false,
 })

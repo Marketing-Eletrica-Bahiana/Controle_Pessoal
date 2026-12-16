@@ -1,6 +1,6 @@
 // Outras pessoas: quem não é colaborador mas entra nas listas, como a Diretoria e os prestadores de serviço na festa de
 // final de ano (pedido de 27/11/2026). Cadastro em outrasPessoas/{id}: nome, grupo, empresa (empresa ou função), ativo.
-import { compararTexto, combinaBusca, limparEspacos, normalizar } from './texto.js'
+import { compararTexto, combinaBusca, limparEspacos, normalizar, padronizarNome } from './texto.js'
 
 export const GRUPOS_DE_OUTRAS_PESSOAS = ['Diretoria', 'Prestador de serviço', 'Outro']
 
@@ -10,7 +10,7 @@ export const detalheDaOutraPessoa = (o) => [o.grupo || 'Outro', o.empresa].filte
 // entrada: { nome, grupo, empresa }. Avisa (sem impedir) quando o nome já existe aqui ou nos colaboradores ativos.
 export function validarOutraPessoa(entrada, { outrasPessoas = [], colaboradores = [], idAtual = null } = {}) {
   const erros = {}
-  const nome = limparEspacos(entrada.nome)
+  const nome = padronizarNome(entrada.nome)
   const empresa = limparEspacos(entrada.empresa)
   if (!nome) erros.nome = 'Informe o nome.'
   else if (nome.length > 120) erros.nome = 'Use até 120 letras.'
@@ -60,7 +60,7 @@ export function prepararImportacao({ registros, outrasPessoas }) {
   const existentes = new Map(outrasPessoas.map((o) => [normalizar(o.nome), o]))
   const vistos = new Set()
   const itens = registros.map(({ linha, valores }) => {
-    const nome = limparEspacos(valores.nome).slice(0, 120)
+    const nome = padronizarNome(valores.nome).slice(0, 120)
     if (!nome) return { linha, nome: '', situacao: 'ignorado', dados: null, avisos: ['Linha sem nome.'] }
     const chave = normalizar(nome)
     if (vistos.has(chave)) return { linha, nome, situacao: 'repetido', dados: null, avisos: ['Nome repetido na planilha; vale a primeira linha.'] }

@@ -44,6 +44,24 @@ export const textoPorcentagem = (parte, total) => {
   return p === null ? 'Sem convocados' : `${p}%`
 }
 
+// Nome de pessoa no padrão "Ubirajara Martins Costa" (pedido de 16/12/2026): cada palavra com a primeira letra
+// maiúscula e o resto minúsculo; de, da, do, das, dos e "e" em minúsculas (menos no começo); II, III e IV em
+// maiúsculas; depois de hífen ou apóstrofo também maiúscula ("Ana-Clara", "D'Ávila"). Acentos ficam como estão.
+const LIGACOES_DO_NOME = new Set(['de', 'da', 'do', 'das', 'dos', 'e'])
+const ROMANOS_DO_NOME = new Set(['ii', 'iii', 'iv'])
+export function padronizarNome(nome) {
+  return limparEspacos(nome)
+    .toLocaleLowerCase('pt-BR')
+    .split(' ')
+    .filter(Boolean)
+    .map((palavra, i) => {
+      if (i > 0 && LIGACOES_DO_NOME.has(palavra)) return palavra
+      if (i > 0 && ROMANOS_DO_NOME.has(palavra)) return palavra.toLocaleUpperCase('pt-BR')
+      return palavra.replace(/(^|[-'’])(\p{L})/gu, (_, antes, letra) => antes + letra.toLocaleUpperCase('pt-BR'))
+    })
+    .join(' ')
+}
+
 // Resposta de Sim ou Não vinda de planilha: "Sim" ou "Não" quando é clara; senão, o texto como veio (até 60 letras);
 // vazio, ''.
 const RESPOSTAS_SIM = ['sim', 's', 'yes', 'x', '1', 'true']

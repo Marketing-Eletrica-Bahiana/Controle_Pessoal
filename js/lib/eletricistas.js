@@ -5,7 +5,7 @@
 import { formatarData, dataISO, lerDataDaPlanilha, montarISO } from './datas.js'
 import { ehSetorComercial } from './colaboradores.js'
 import { formatarCpf, formatarWhatsapp, normalizarCpf, normalizarWhatsapp } from './contato.js'
-import { compararTexto, combinaBusca, lerSimOuNao, limparEspacos, normalizar } from './texto.js'
+import { compararTexto, combinaBusca, lerSimOuNao, limparEspacos, normalizar, padronizarNome } from './texto.js'
 
 export { formatarCpf, formatarWhatsapp, linkDoWhatsapp, mascararCpf, mascararTelefone, normalizarWhatsapp } from './contato.js'
 
@@ -39,7 +39,7 @@ export function acharVendedor(colaboradores, nome) {
 // entrada: { nome, whatsapp, vendedor: { id, nome } | null, cpf, cadastradoNoCae }
 export function validarEletricista(entrada, { eletricistas = [], idAtual = null } = {}) {
   const erros = {}
-  const nome = limparEspacos(entrada.nome)
+  const nome = padronizarNome(entrada.nome)
   let whatsapp = ''
   let cpf = ''
 
@@ -125,7 +125,7 @@ export function prepararImportacao({ registros, eletricistas, colaboradores }) {
   const whatsappsDaPlanilha = new Set()
   const cpfsDaPlanilha = new Set()
   const itens = registros.map(({ linha, valores }) => {
-    const nome = limparEspacos(valores.nome).slice(0, 120)
+    const nome = padronizarNome(valores.nome).slice(0, 120)
     const avisos = []
     if (!nome) return { linha, nome: '', situacao: 'ignorado', dados: null, avisos: ['Linha sem nome.'] }
     const chave = normalizar(nome)

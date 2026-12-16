@@ -8,10 +8,21 @@ import {
 import { MENSAGEM_DE_VERSAO, ehErroDeVersao, mensagemDeErro, erroDoApp } from '../js/lib/erros.js'
 import { abasDoPapel, papelValido, pode, rotuloDoPapel } from '../js/lib/papeis.js'
 import { lerEndereco } from '../js/lib/rotas.js'
-import { combinaBusca, nomeDeArquivo, normalizar, paraId, primeiroNome, textoPorcentagem } from '../js/lib/texto.js'
+import { combinaBusca, nomeDeArquivo, normalizar, padronizarNome, paraId, primeiroNome, textoPorcentagem } from '../js/lib/texto.js'
 import { normalizarEmail, podeMudarAcesso, validarUsuario } from '../js/lib/usuarios.js'
 
 describe('texto', () => {
+  it('padroniza nomes como "Ubirajara Martins Costa"', () => {
+    assert.equal(padronizarNome('PATRICIA MÔNICA HONORATO DE SOUZA'), 'Patricia Mônica Honorato de Souza')
+    assert.equal(padronizarNome('Ubirajara Martins Costa'), 'Ubirajara Martins Costa')
+    assert.equal(padronizarNome('  joão  DOS santos e silva '), 'João dos Santos e Silva')
+    assert.equal(padronizarNome('DA SILVA PEREIRA'), 'Da Silva Pereira')
+    assert.equal(padronizarNome('ana-clara d\'ávila'), 'Ana-Clara D\'Ávila')
+    assert.equal(padronizarNome('PEDRO ALVES II'), 'Pedro Alves II')
+    assert.equal(padronizarNome('ÉRICA ÇARDOSO'), 'Érica Çardoso')
+    assert.equal(padronizarNome(''), '')
+  })
+
   it('normaliza sem acentos, maiúsculas e pontuação', () => {
     assert.equal(normalizar('  Joãozinho  da  SILVA-Júnior '), 'joaozinho da silva junior')
     assert.equal(paraId('Recursos Humanos (RH)'), 'recursos-humanos-rh')

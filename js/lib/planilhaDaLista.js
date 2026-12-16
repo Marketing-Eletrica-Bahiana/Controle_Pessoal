@@ -7,7 +7,7 @@ import {
   presencaDeOutraPessoa, rotuloDaSituacao, situacaoNoCheckin,
 } from './listas.js'
 import { GRUPOS_DE_OUTRAS_PESSOAS } from './outrasPessoas.js'
-import { combinaBusca, lerSimOuNao, limparEspacos, normalizar } from './texto.js'
+import { combinaBusca, lerSimOuNao, limparEspacos, normalizar, padronizarNome } from './texto.js'
 
 export const CAMPOS_DA_PLANILHA_DA_LISTA = [
   {
@@ -106,7 +106,7 @@ export function prepararPlanilhaDaLista({ registros, colaboradores = [], eletric
   const convidadosNaLista = new Map(presencas.filter((p) => p.tipoPessoa === 'convidado').map((p) => [normalizar(p.nome), p]))
   const vistos = new Set()
   const itens = registros.map(({ linha, valores }) => {
-    const nome = limparEspacos(valores.nome).slice(0, 120)
+    const nome = padronizarNome(valores.nome).slice(0, 120)
     if (!nome) return { linha, nome: '', situacao: 'ignorado', avisos: ['Linha sem nome.'] }
     const avisos = []
     const lida = lerParticipou(valores.participou)
