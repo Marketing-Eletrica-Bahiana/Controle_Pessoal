@@ -2,14 +2,13 @@
 import { cadastrarEletricista, editarEletricista, importarEletricistas } from '../../dados/eletricistas.js'
 import { ehSetorComercial } from '../../lib/colaboradores.js'
 import {
-  CAMPOS_DA_PLANILHA, RESPOSTAS_DO_CADASTRO_NO_CAE, TEXTO_LGPD, formatarCpf, formatarWhatsapp, mascararCpf, mascararTelefone,
-  prepararImportacao, validarEletricista, vendedoresPossiveis,
+  CAMPOS_DA_PLANILHA, RESPOSTAS_DO_CADASTRO_NO_CAE, formatarCpf, formatarWhatsapp, mascararCpf, mascararTelefone, prepararImportacao,
+  validarEletricista, vendedoresPossiveis,
 } from '../../lib/eletricistas.js'
 import { formatarData } from '../../lib/datas.js'
 import { mensagemDeErro } from '../../lib/erros.js'
 import {
-  abrirJanela, aviso, avisar, avisarErro, botao, caixaDeMarcar, campo, comOcupado, confirmar, entradaComMascara, entradaTexto,
-  etiqueta, mostrarErros, selecao,
+  abrirJanela, aviso, avisar, avisarErro, botao, campo, comOcupado, confirmar, entradaComMascara, entradaTexto, mostrarErros, selecao,
 } from '../../ui/componentes.js'
 import { el } from '../../ui/dom.js'
 import { campoEscolherPessoa } from '../../ui/escolherPessoa.js'
@@ -34,21 +33,15 @@ export function abrirFormularioEletricista({ eletricista = null, dados, aoSalvar
   const novo = !eletricista
   const janela = abrirJanela({ titulo: titulo ?? (novo ? 'Novo eletricista' : 'Editar eletricista'), largura: 600 })
 
-  const consentimento = caixaDeMarcar({
-    rotulo: TEXTO_LGPD,
-    marcada: eletricista?.consentimentoLgpd === true,
-    aoMudar: (marcada) => atualizarWhatsapp(marcada),
-  })
-  const ajudaWhats = el('p', { class: 'campo__ajuda' })
   const campos = {
     nome: campo({ rotulo: 'Nome completo', entrada: entradaTexto({ value: eletricista?.nome ?? '', maxlength: 120, 'data-foco': true }) }),
     whatsapp: campo({
       rotulo: 'WhatsApp com DDD',
       opcional: true,
+      ajuda: 'Aceita com ou sem máscara.',
       entrada: entradaComMascara(mascararTelefone, { value: formatarWhatsapp(eletricista?.whatsapp), placeholder: '(71) 99999-9999', inputmode: 'tel', maxlength: 16 }),
     }),
   }
-  campos.whatsapp.no.append(ajudaWhats)
   // CPF (para o certificado) e "Já é cadastrado no CAE?" (16/12/2026), como no formulário de inscrição do treinamento.
   campos.cpf = campo({
     rotulo: 'CPF',
@@ -71,24 +64,12 @@ export function abrirFormularioEletricista({ eletricista = null, dados, aoSalvar
   })
   if (eletricista?.vendedorNome && !eletricista.vendedorId) vendedor.entrada.value = eletricista.vendedorNome
 
-  function atualizarWhatsapp(marcada) {
-    campos.whatsapp.entrada.disabled = !marcada
-    campos.whatsapp.mostrarErro('')
-    ajudaWhats.textContent = marcada
-      ? 'Aceita com ou sem máscara.'
-      : novo || !eletricista?.whatsapp
-        ? 'Marque a autorização (LGPD) acima para poder salvar o WhatsApp.'
-        : 'Sem a autorização, o WhatsApp salvo será apagado.'
-  }
-  atualizarWhatsapp(eletricista?.consentimentoLgpd === true)
-
   const caixaDeErro = el('div')
   const salvar = botao({ texto: novo ? 'Cadastrar' : 'Salvar', icone: 'check', variante: 'principal', tipo: 'submit' })
   const formulario = el(
     'form',
     { class: 'formulario', novalidate: true },
     campos.nome.no,
-    el('div', { class: 'opcao--destaque' }, consentimento.no),
     campos.whatsapp.no,
     el('div', { class: 'formulario__linha' }, campos.cpf.no, campos.cadastradoNoCae.no),
     vendedor.no,
@@ -99,12 +80,10 @@ export function abrirFormularioEletricista({ eletricista = null, dados, aoSalvar
   formulario.addEventListener('submit', async (evento) => {
     evento.preventDefault()
     caixaDeErro.replaceChildren()
-    const marcada = consentimento.entrada.checked
     const { erros, dados: limpos, valido, homonimo } = validarEletricista(
       {
         nome: campos.nome.entrada.value,
-        whatsapp: marcada ? campos.whatsapp.entrada.value : '',
-        consentimento: marcada,
+        whatsapp: campos.whatsapp.entrada.value,
         vendedor: vendedor.valor(),
         cpf: campos.cpf.entrada.value,
         cadastradoNoCae: campos.cadastradoNoCae.entrada.value,
@@ -135,7 +114,7 @@ export function abrirFormularioEletricista({ eletricista = null, dados, aoSalvar
           janela.fechar()
           aoSalvar?.(id, limpos)
         } else {
-          await editarEletricista(eletricista.id, eletricista, limpos)
+          await editarEletricista(eletricista.id, limpos)
           avisar('Alterações salvas.')
           janela.fechar()
           aoSalvar?.(eletricista.id, limpos)
@@ -153,35 +132,18 @@ export function abrirFormularioEletricista({ eletricista = null, dados, aoSalvar
 export function abrirImportacaoEletricistas({ dados }) {
   abrirImportador({
     titulo: 'Importar eletricistas',
-    ajuda: 'Precisa ter pelo menos a coluna com o nome. O WhatsApp só é salvo para quem autorizou o uso dos dados (LGPD). O vendedor é procurado pelo nome entre os colaboradores. A planilha de inscrição do Treinamento CAE também serve: o CPF e o "Já é cadastrado no CAE?" entram no cadastro.',
+    ajuda: 'Precisa ter pelo menos a coluna com o nome. O vendedor é procurado pelo nome entre os colaboradores. A planilha de inscrição do Treinamento CAE também serve: o telefone, o CPF e o "Já é cadastrado no CAE?" entram no cadastro.',
     campos: CAMPOS_DA_PLANILHA,
-    opcoes: [
-      { chave: 'atualizar', rotulo: 'Atualizar quem já existe com os dados da planilha', ajuda: 'Só mudam os campos preenchidos na planilha.', padrao: true },
-      {
-        chave: 'todosAutorizaram',
-        rotulo: 'Todos os eletricistas desta planilha autorizaram o uso dos dados para contato (LGPD)',
-        ajuda: 'Marque só se a autorização de todos estiver registrada. Sem isso, vale a coluna "Autorizou LGPD" de cada linha.',
-        padrao: false,
-      },
-    ],
-    preparar: (registros, opcoes) => {
+    opcoes: [{ chave: 'atualizar', rotulo: 'Atualizar quem já existe com os dados da planilha', ajuda: 'Só mudam os campos preenchidos na planilha.', padrao: true }],
+    preparar: (registros) => {
       const { eletricistas, colaboradores } = dados()
-      return prepararImportacao({ registros, eletricistas, colaboradores, todosAutorizaram: opcoes.todosAutorizaram })
+      return prepararImportacao({ registros, eletricistas, colaboradores })
     },
     colunas: [
       { rotulo: 'WhatsApp', celula: (i) => formatarWhatsapp(i.dados?.whatsapp) },
       { rotulo: 'CPF', celula: (i) => formatarCpf(i.dados?.cpf) },
       { rotulo: 'Cadastrado no CAE', celula: (i) => i.dados?.cadastradoNoCae ?? '' },
       { rotulo: 'Vendedor', celula: (i) => i.dados?.vendedorNome ?? '' },
-      {
-        rotulo: 'LGPD',
-        celula: (i) => {
-          if (!i.dados) return ''
-          if (i.dados.consentimentoLgpd) return etiqueta('Autorizou', 'forte')
-          // Quem já existe mantém a autorização que tinha.
-          return i.situacao === 'novo' ? etiqueta('Não autorizou', 'alerta') : ''
-        },
-      },
       { rotulo: 'Cadastro', celula: (i) => formatarData(i.dados?.dataCadastro) },
     ],
     contarGravacoes: (previa, opcoes) => previa.contagem.novos + (opcoes.atualizar ? previa.contagem.existentes : 0),

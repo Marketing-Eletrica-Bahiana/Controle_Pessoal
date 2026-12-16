@@ -30,7 +30,7 @@ export const botaoWhatsapp = (e) =>
         icone('message-circle'),
         el('span', {}, formatarWhatsapp(e.whatsapp)),
       )
-    : el('span', { class: 'texto-suave' }, e.consentimentoLgpd ? 'Sem WhatsApp' : 'Sem autorização')
+    : el('span', { class: 'texto-suave' }, 'Sem WhatsApp')
 
 export function montar(raiz, { pessoa, params }) {
   const [id] = params
@@ -71,7 +71,7 @@ export function montar(raiz, { pessoa, params }) {
         cabecalhoPagina({
           titulo: 'Eletricistas do CAE',
           icone: 'zap',
-          descricao: 'Eletricistas do CAE, com o vendedor de cada um. O WhatsApp só fica salvo com a autorização (LGPD).',
+          descricao: 'Eletricistas do CAE, com o WhatsApp, o CPF e o vendedor de cada um.',
           acoes: [
             admin && botao({ texto: 'Importar planilha', icone: 'file-spreadsheet', aoClicar: () => abrirImportacaoEletricistas({ dados: atuais }) }),
             podeCadastrar && botao({ texto: 'Novo eletricista', icone: 'user-plus', variante: 'principal', aoClicar: novoEletricista }),
@@ -156,7 +156,6 @@ export function montar(raiz, { pessoa, params }) {
                 { rotulo: 'WhatsApp', celula: botaoWhatsapp },
                 { rotulo: 'Vendedor', celula: (e) => e.vendedorNome || 'Sem vendedor' },
                 { rotulo: 'Cadastrado no CAE', celula: (e) => (e.cadastradoNoCae ? etiqueta(e.cadastradoNoCae, e.cadastradoNoCae === 'Sim' ? 'forte' : '') : el('span', { class: 'texto-suave' }, 'Não informado')) },
-                { rotulo: 'LGPD', celula: (e) => (e.consentimentoLgpd ? etiqueta('Autorizou', 'forte') : etiqueta('Não autorizou', 'alerta')) },
                 { rotulo: 'Cadastro', classe: 'numero', celula: (e) => dataDoCadastro(e.dataCadastro) },
                 admin && { rotulo: 'Ações', classe: 'tabela__acoes', celula: (e) => acoes(e) },
               ].filter(Boolean),
@@ -222,7 +221,6 @@ export function montar(raiz, { pessoa, params }) {
           ['CPF', formatarCpf(e.cpf) || 'Não informado'],
           ['Já é cadastrado no CAE?', e.cadastradoNoCae || 'Não informado'],
           ['Vendedor', vendedor ? el('a', { href: endereco('colaboradores', 'ficha', vendedor.id) }, e.vendedorNome) : e.vendedorNome || 'Sem vendedor'],
-          ['Autorizou o uso dos dados (LGPD)', e.consentimentoLgpd ? `Sim, em ${dataDoCadastro(e.dataConsentimento) || 'data não registrada'}` : 'Não'],
           ['Cadastro', dataDoCadastro(e.dataCadastro)],
         ]),
       ),

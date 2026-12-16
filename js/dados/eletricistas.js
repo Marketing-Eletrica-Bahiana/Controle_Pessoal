@@ -1,5 +1,6 @@
-// Gravação de eletricistas/{id}: nome, whatsapp (só números com DDD), vendedorId, vendedorNome,
-// consentimentoLgpd, dataConsentimento, dataCadastro, ativo. Sem autorização, o WhatsApp fica vazio.
+// Gravação de eletricistas/{id}: nome, whatsapp (só números com DDD), cpf, cadastradoNoCae, vendedorId, vendedorNome,
+// dataCadastro, ativo. A autorização LGPD saiu em 16/12/2026 (a pedido): consentimentoLgpd e dataConsentimento não são
+// mais gravados; cadastros antigos guardam o que tinham.
 import { operacoesDaImportacao } from '../lib/eletricistas.js'
 import { agora, atualizar, definir, gravarLote, novoId } from './banco.js'
 
@@ -9,23 +10,14 @@ export function cadastrarEletricista(dados) {
   const id = novoId('eletricistas')
   const enviado = definir(`eletricistas/${id}`, {
     ...dados,
-    dataConsentimento: dados.consentimentoLgpd ? agora() : null,
     dataCadastro: agora(),
     ativo: true,
   })
   return { id, enviado }
 }
 
-// Só admin edita. Autorização nova grava a data; autorização retirada apaga o WhatsApp.
-export function editarEletricista(id, antes, dados) {
-  const mudancas = { ...dados }
-  if (dados.consentimentoLgpd && !antes.consentimentoLgpd) mudancas.dataConsentimento = agora()
-  if (!dados.consentimentoLgpd) {
-    mudancas.whatsapp = ''
-    mudancas.dataConsentimento = null
-  }
-  return atualizar(`eletricistas/${id}`, mudancas)
-}
+// Só admin edita.
+export const editarEletricista = (id, dados) => atualizar(`eletricistas/${id}`, dados)
 
 export const definirAtivoEletricista = (id, ativo) => atualizar(`eletricistas/${id}`, { ativo })
 

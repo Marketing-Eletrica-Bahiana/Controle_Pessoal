@@ -477,7 +477,7 @@ function abrirNaoConvocado(ctx) {
   function desenharEletricistaNovo() {
     trocar(
       corpo,
-      el('p', {}, 'Cadastre o eletricista na hora, com a autorização LGPD. Ele entra na lista já com check-in.'),
+      el('p', {}, 'Cadastre o eletricista na hora. Ele entra na lista já com check-in.'),
       el(
         'div',
         { class: 'acoes acoes--esquerda' },

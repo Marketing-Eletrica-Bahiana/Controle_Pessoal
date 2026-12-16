@@ -156,9 +156,9 @@ Nomes exatos (as regras dependem deles):
   é `"Palestrante"`, `"Representante"` ou `"Convidado"`; telefone só com números). Só o nome é obrigatório. Marca
   antiga não tem `pessoas`: o código trata como lista vazia.
 - `eletricistas/{id}`: `nome`, `whatsapp` (só números com DDD, 10 ou 11), `vendedorId`,
-  `vendedorNome`, `consentimentoLgpd`, `dataConsentimento`, `dataCadastro` (Timestamps), `ativo`, `cpf` (11 números ou
-  vazio) e `cadastradoNoCae` (`"Sim"`, `"Não"` ou vazio), desde 16/12/2026. Cadastro antigo não tem os dois últimos: o
-  código trata como vazio.
+  `vendedorNome`, `dataCadastro` (Timestamp), `ativo`, `cpf` (11 números ou vazio) e `cadastradoNoCae` (`"Sim"`,
+  `"Não"` ou vazio), desde 16/12/2026. Cadastro antigo não tem os dois últimos (o código trata como vazio) e pode ter
+  `consentimentoLgpd` e `dataConsentimento`, da autorização LGPD que saiu em 16/12/2026: não são mais lidos nem gravados.
 - `outrasPessoas/{id}`: `nome`, `grupo` (`"Diretoria"`, `"Prestador de serviço"` ou `"Outro"`), `empresa` (empresa ou
   função, pode ser vazio), `ativo`, `criadoEm`. Etapa 22; regra `read: ativo()`, `write: admin()`.
 - `listas/{id}`: `nome`, `tipo`, `data` (`"AAAA-MM-DD"`), `loja` (uma das lojas, `"Todas as lojas"` ou
@@ -242,22 +242,23 @@ Tela em `js/telas/colaboradores.js` (janelas em `js/telas/colaboradores/formular
   CAE depois do Vendedor). `validarEletricista`: CPF precisa de 11 números (`normalizarCpf`, em `js/lib/contato.js`
   com `formatarCpf` e `mascararCpf`) e não pode ser de outro eletricista. Importação: CPF incompleto, de outro
   eletricista ou repetido na planilha fica em branco com aviso; a resposta do CAE só vale Sim ou Não (`lerSimOuNao`,
-  em `js/lib/texto.js`, também usado na planilha da lista). O CPF não depende da autorização LGPD (a pessoa informa
-  para o certificado); o telefone continua só com a autorização.
+  em `js/lib/texto.js`, também usado na planilha da lista).
 - WhatsApp aceito com ou sem máscara, +55 ou 0 na frente; guardado só com números; exibido como
   `(71) 99999-9999`; botão abre `https://wa.me/55...`. WhatsApp repetido em outro cadastro não
   é aceito.
-- LGPD: caixa "O eletricista autorizou o uso dos dados para contato da Elétrica Bahiana (LGPD)".
-  Desmarcada, o campo do WhatsApp fica desligado e nada é salvo; tirar a autorização de quem já
-  tinha apaga o WhatsApp e a `dataConsentimento`.
+- LGPD: até 16/12/2026 havia a caixa "O eletricista autorizou o uso dos dados para contato da Elétrica Bahiana
+  (LGPD)", sem a qual o WhatsApp não era salvo (`consentimentoLgpd`, `dataConsentimento`, coluna "Autorizou LGPD" na
+  importação e na planilha, opção "Todos autorizaram"). A pedido ("tire a questão da LGPD. Infelizmente isso vai
+  precisar passar por mudanças no futuro"), tudo isso saiu: o WhatsApp é salvo sempre (formulário e importação, com a
+  conferência de DDD e de dono), e os dois campos não são mais gravados nem mostrados; cadastros antigos guardam o que
+  tinham. O assunto pode voltar no futuro com outra forma: perguntar antes de reconstruir.
 - Vendedor: campo com sugestões (`js/ui/escolherPessoa.js`) entre colaboradores ativos, os do
   setor comercial primeiro (`ehSetorComercial`: nome do setor com "comercial" ou "venda").
 - Admin e organizador cadastram; só admin edita, desativa e importa. O cadastro devolve o ID na
   hora e espera o servidor por até 3,5 s: sem internet, fica no aparelho e sobe depois (para o
   check-in).
 - Importação: vendedor achado pelo nome (igual, ou um só colaborador com todas as palavras); sem
-  achar, o nome fica só como texto. WhatsApp só entra com "Autorizou LGPD" = Sim na linha ou com a
-  caixa "Todos os eletricistas desta planilha autorizaram"; a planilha nunca retira autorização.
+  achar, o nome fica só como texto. WhatsApp entra quando tem DDD e não é de outro eletricista.
 
 ## Listas (Etapa 4)
 
@@ -314,7 +315,7 @@ Tela em `js/telas/listas.js` (visão geral e página da lista) com as partes em 
   nas telas), `valorDoCae` (CPF e telefone com máscara), `temDadosDoCae`; `dadosDoCae` (`js/telas/listas/cae.js`)
   mostra em Convocados (coluna "Inscrição no CAE") e na janela do nome no check-in. Planilhas: a tela pede
   `{ sorteio: true, cae: ehTreinamentoCae(l) }`; as colunas do CAE vêm antes de "Participa do sorteio". O telefone
-  fica só na presença (não vai para o WhatsApp do cadastro do eletricista, que exige a autorização LGPD). Perguntado
+  fica só na presença (não vai para o WhatsApp do cadastro do eletricista). Perguntado
   em 16/12/2026, a pessoa decidiu que, no Treinamento CAE, quem não é achado continua indo para Outras pessoas (não
   vira eletricista novo).
 - Admin cria, edita, encerra, reabre e exclui (apaga as presenças junto, com confirmação). Nova
@@ -349,7 +350,7 @@ Tela em `js/telas/listas.js` (visão geral e página da lista) com as partes em 
   não muda, por causa do sorteador). "Outros" não é falta: `contaComoFalta` (ranking da Participação), "Do setor
   comercial, faltou" do Resumo e do Dashboard. Os presentes continuam contados por `presente`.
 - "Adicionar participante não convocado": colaborador ou eletricista cadastrado (quem já está na
-  lista só recebe o check-in), eletricista novo (formulário com LGPD) ou convidado só com o nome.
+  lista só recebe o check-in), eletricista novo (o mesmo formulário do cadastro) ou convidado só com o nome.
   Entra com `convocado: false` e já presente. "Já cadastrado" (Etapa 26) marca várias pessoas: caixas de marcar na
   busca (até 30 resultados; quem já está presente vem marcado e travado), `escolhidos` (`Map` "tipo_id" → presença)
   guardado ao trocar a busca e o modo, pílulas com X (o espaço fica reservado com uma dica, para a janela não pular) e
@@ -427,8 +428,8 @@ Telas em `js/telas/aniversariantes.js` (mês) e `js/telas/aniversariantes/` (`co
   loja, guardados ao navegar. "Baixar lista" exporta o que está filtrado na tela.
 - Contatos (`js/telas/colaboradores/contatos.js`): celular abre o WhatsApp, fixo abre a ligação, e-mail abre
   o `mailto:`. Aparecem em Pais e mães e na ficha. Quem tem acesso ao app vê; só o admin edita (as regras de
-  `colaboradores` já cobrem, sem mudança no `firestore.rules`). Não há caixa de autorização LGPD para
-  colaboradores, ao contrário dos eletricistas.
+  `colaboradores` já cobrem, sem mudança no `firestore.rules`). Não há caixa de autorização LGPD (os eletricistas
+  também não têm mais, desde 16/12/2026).
 - Telefone, WhatsApp e e-mail ficam em `js/lib/contato.js`; `js/lib/eletricistas.js` e `js/lib/usuarios.js`
   reexportam o que outros arquivos já importavam deles.
 - Planilha: colunas `Telefone` e `E-mail`; célula vazia não muda nada. A importação não tem mais a linha

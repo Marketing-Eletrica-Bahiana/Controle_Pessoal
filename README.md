@@ -17,7 +17,7 @@ App interno da Elétrica Bahiana para organizar, num lugar só:
   convidados de cada uma.
 - **Eletricistas do CAE**: cadastro dos eletricistas, com o vendedor de cada um, o **CPF** (para o certificado) e se
   **já é cadastrado no CAE**. A importação aceita a própria planilha de inscrição do Treinamento CAE: o CPF e o "Você
-  já é cadastrado no CAE?" entram sozinhos (o telefone só é salvo com a autorização LGPD).
+  já é cadastrado no CAE?" entram sozinhos, junto com o telefone (que vira o WhatsApp do cadastro).
 - **Outras pessoas**: a Diretoria, os prestadores de serviço e outras pessoas que não são colaboradores, mas entram
   nas listas (como na festa de final de ano).
 - **Listas**: listas de presença com check-in pelo celular nos treinamentos, eventos e ações
@@ -49,7 +49,7 @@ no banco de dados.
    marcação**) e escrever uma **observação** (por exemplo, atestado ou férias). "Outros" não conta como falta. Depois
    que a lista é encerrada, só a administração muda a situação.
 3. Chegou alguém que não estava na lista? **Adicionar participante não convocado**: busque o
-   colaborador, eletricista ou outra pessoa, cadastre um eletricista novo (com a autorização LGPD) ou anote um
+   colaborador, eletricista ou outra pessoa, cadastre um eletricista novo ou anote um
    convidado só com o nome. Em **Já cadastrado** dá para marcar **várias pessoas**: busque um nome, marque, busque o
    próximo e marque de novo (as marcadas ficam guardadas e aparecem embaixo da lista; um toque no X tira). No fim,
    **Adicionar com check-in** põe todas de uma vez. Quem já estava convocado só recebe o check-in.
@@ -315,6 +315,9 @@ entre no GitHub com uma conta que tenha acesso à organização Marketing-Eletri
 
 A mais recente primeiro. Cada alteração entra aqui no mesmo envio em que vai para o site.
 
+- **16/12/2026**: em **Eletricistas do CAE**, saiu a **autorização LGPD** (a caixa do formulário, a coluna da tabela, a
+  linha da ficha, a opção e a coluna da importação e as colunas da planilha). O WhatsApp passa a ser salvo sempre.
+  O assunto deve voltar no futuro, com outra forma.
 - **16/12/2026**: em **Eletricistas do CAE**, o cadastro ganhou **CPF** e **Já é cadastrado no CAE?** (no formulário,
   na ficha, na tabela, na importação e na planilha baixada). A importação reconhece as colunas da planilha de
   inscrição do Treinamento CAE.

@@ -44,19 +44,21 @@ describe('WhatsApp', () => {
 })
 
 describe('eletricistas: cadastro', () => {
-  it('sem a autorização LGPD o WhatsApp não é salvo', () => {
-    const r = validarEletricista({ nome: 'Novo', whatsapp: '71988887777', consentimento: false })
-    assert.match(r.erros.whatsapp, /LGPD/)
-    const semNumero = validarEletricista({ nome: 'Novo', whatsapp: '', consentimento: false })
+  it('o WhatsApp é salvo sem pedir autorização (a LGPD saiu em 16/12/2026)', () => {
+    const r = validarEletricista({ nome: 'Novo', whatsapp: '71988887777' })
+    assert.ok(r.valido)
+    assert.equal(r.dados.whatsapp, '71988887777')
+    assert.ok(!('consentimentoLgpd' in r.dados))
+    assert.match(validarEletricista({ nome: 'Novo', whatsapp: '9999' }).erros.whatsapp, /DDD/)
+    const semNumero = validarEletricista({ nome: 'Novo', whatsapp: '' })
     assert.ok(semNumero.valido)
     assert.equal(semNumero.dados.whatsapp, '')
-    assert.equal(semNumero.dados.consentimentoLgpd, false)
   })
 
-  it('com autorização guarda os números e o vendedor escolhido', () => {
-    const r = validarEletricista({ nome: ' Novo  Nome ', whatsapp: '(71) 98888-7777', consentimento: true, vendedor: { id: 'v1', nome: 'João Carlos Silva' } }, { eletricistas })
+  it('guarda os números e o vendedor escolhido', () => {
+    const r = validarEletricista({ nome: ' Novo  Nome ', whatsapp: '(71) 98888-7777', vendedor: { id: 'v1', nome: 'João Carlos Silva' } }, { eletricistas })
     assert.ok(r.valido)
-    assert.deepEqual(r.dados, { nome: 'Novo Nome', whatsapp: '71988887777', vendedorId: 'v1', vendedorNome: 'João Carlos Silva', consentimentoLgpd: true, cpf: '', cadastradoNoCae: '' })
+    assert.deepEqual(r.dados, { nome: 'Novo Nome', whatsapp: '71988887777', vendedorId: 'v1', vendedorNome: 'João Carlos Silva', cpf: '', cadastradoNoCae: '' })
   })
 
   it('CPF com 11 números, sem repetir, e "Já é cadastrado no CAE?"', () => {
@@ -73,10 +75,10 @@ describe('eletricistas: cadastro', () => {
   })
 
   it('não aceita WhatsApp de outro eletricista e avisa nome igual', () => {
-    const r = validarEletricista({ nome: 'carlos eletricista', whatsapp: '71999998888', consentimento: true }, { eletricistas })
+    const r = validarEletricista({ nome: 'carlos eletricista', whatsapp: '71999998888' }, { eletricistas })
     assert.match(r.erros.whatsapp, /Carlos Eletricista/)
     assert.equal(r.homonimo.id, 'e1')
-    assert.ok(validarEletricista({ nome: 'Carlos Eletricista', whatsapp: '71999998888', consentimento: true }, { eletricistas, idAtual: 'e1' }).valido)
+    assert.ok(validarEletricista({ nome: 'Carlos Eletricista', whatsapp: '71999998888' }, { eletricistas, idAtual: 'e1' }).valido)
   })
 
   it('sugere vendedores do comercial primeiro e acha vendedor pelo nome', () => {
@@ -103,43 +105,40 @@ describe('eletricistas: importação e lista', () => {
     { linha: 5, valores: { nome: 'Novo Três', whatsapp: '(71) 99999-8888', vendedor: '', lgpd: 'x', dataCadastro: '' } },
   ]
 
-  it('monta a prévia respeitando a LGPD e o dono de cada WhatsApp', () => {
+  it('monta a prévia respeitando o dono de cada WhatsApp (sem autorização LGPD)', () => {
     const previa = prepararImportacao({ registros, eletricistas, colaboradores })
     assert.deepEqual(previa.contagem, { novos: 3, existentes: 1, repetidos: 0, ignorados: 0 })
     assert.equal(previa.itens[0].dados.vendedorId, 'v2')
-    assert.deepEqual(previa.itens[1].dados, { nome: 'Novo Um', consentimentoLgpd: true, whatsapp: '71988881111', vendedorId: 'v1', vendedorNome: 'João Carlos Silva', dataCadastro: '2026-03-10' })
-    assert.ok(!('whatsapp' in previa.itens[2].dados))
-    assert.equal(previa.itens[2].avisos.length, 2)
+    assert.deepEqual(previa.itens[1].dados, { nome: 'Novo Um', whatsapp: '71988881111', vendedorId: 'v1', vendedorNome: 'João Carlos Silva', dataCadastro: '2026-03-10' })
+    assert.equal(previa.itens[2].dados.whatsapp, '71988882222')
+    assert.equal(previa.itens[2].avisos.length, 1)
     assert.match(previa.itens[3].avisos[0], /Carlos Eletricista/)
-    const todos = prepararImportacao({ registros, eletricistas, colaboradores, todosAutorizaram: true })
-    assert.equal(todos.itens[2].dados.whatsapp, '71988882222')
   })
 
-  it('grava com a autorização e as datas certas', () => {
+  it('grava o WhatsApp e as datas certas', () => {
     const previa = prepararImportacao({ registros, eletricistas, colaboradores })
     let n = 0
     const ops = operacoesDaImportacao(previa, { novoId: () => `n${++n}`, agora: () => 'AGORA' })
     const um = ops.find((o) => o.dados.nome === 'Novo Um')
     assert.equal(um.dados.whatsapp, '71988881111')
-    assert.equal(um.dados.dataConsentimento, 'AGORA')
+    assert.ok(!('dataConsentimento' in um.dados))
     assert.equal(um.dados.dataCadastro.toISOString(), '2026-03-10T15:00:00.000Z')
     const dois = ops.find((o) => o.dados.nome === 'Novo Dois')
-    assert.equal(dois.dados.whatsapp, '')
-    assert.equal(dois.dados.dataConsentimento, null)
+    assert.equal(dois.dados.whatsapp, '71988882222')
     const carlos = ops.find((o) => o.caminho === 'eletricistas/e1')
     assert.deepEqual(carlos.dados, { vendedorId: 'v2', vendedorNome: 'Maria Souza' })
   })
 
   it('a lista baixada volta na importação', () => {
-    assert.deepEqual(sugerirMapeamento(CABECALHO_DA_LISTA, CAMPOS_DA_PLANILHA), { nome: 0, whatsapp: 1, cpf: 2, vendedor: 3, cadastradoNoCae: 4, lgpd: 5, dataCadastro: 7 })
-    const linha = linhaDaLista({ ...eletricistas[0], dataCadastro: new Date('2026-03-10T15:00:00Z'), dataConsentimento: null, cpf: '12345678909', cadastradoNoCae: 'Sim' })
-    assert.deepEqual(linha, ['Carlos Eletricista', '(71) 99999-8888', '123.456.789-09', 'João Carlos Silva', 'Sim', 'Sim', '', '10/03/2026', 'Ativo'])
+    assert.deepEqual(sugerirMapeamento(CABECALHO_DA_LISTA, CAMPOS_DA_PLANILHA), { nome: 0, whatsapp: 1, cpf: 2, vendedor: 3, cadastradoNoCae: 4, dataCadastro: 5 })
+    const linha = linhaDaLista({ ...eletricistas[0], dataCadastro: new Date('2026-03-10T15:00:00Z'), cpf: '12345678909', cadastradoNoCae: 'Sim' })
+    assert.deepEqual(linha, ['Carlos Eletricista', '(71) 99999-8888', '123.456.789-09', 'João Carlos Silva', 'Sim', '10/03/2026', 'Ativo'])
     assert.equal(linhaDaLista(eletricistas[1]).length, CABECALHO_DA_LISTA.length)
   })
 
   it('formulário do Treinamento CAE: CPF e "Já é cadastrado no CAE?" entram no cadastro', () => {
     const cabecalho = ['Carimbo de data/hora', 'Nome Completo', 'CPF, caso deseje o certificado', 'Telefone para contato', 'Você já é cadastrado no CAE?', 'Esteve no último evento?']
-    assert.deepEqual(sugerirMapeamento(cabecalho, CAMPOS_DA_PLANILHA), { nome: 1, whatsapp: 3, cpf: 2, vendedor: -1, cadastradoNoCae: 4, lgpd: -1, dataCadastro: -1 })
+    assert.deepEqual(sugerirMapeamento(cabecalho, CAMPOS_DA_PLANILHA), { nome: 1, whatsapp: 3, cpf: 2, vendedor: -1, cadastradoNoCae: 4, dataCadastro: -1 })
     const comCpf = [...eletricistas, { id: 'e4', nome: 'Fábio Com CPF', cpf: '12345678909', ativo: true }]
     const linhas = [
       { linha: 2, valores: { nome: 'Novo CAE', whatsapp: '', cpf: '987.654.321-00', cadastradoNoCae: 'Não', vendedor: '', lgpd: '', dataCadastro: '' } },
