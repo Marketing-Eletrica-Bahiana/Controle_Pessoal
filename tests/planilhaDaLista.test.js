@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
-  CAMPOS_DA_PLANILHA_DA_LISTA, acharPessoaDaPlanilha, contarGravacoesDaPlanilha, contarNaoAchados, lerParticipou, marcacaoDoItem, noCadastro,
+  CAMPOS_DA_PLANILHA_DA_LISTA, acharPessoaDaPlanilha, camposDaPlanilhaDaLista, contarGravacoesDaPlanilha, contarNaoAchados, lerDadosDoCae,
+  lerParticipou, marcacaoDoItem, noCadastro,
   operacoesDaPlanilhaDaLista, prepararPlanilhaDaLista,
 } from '../js/lib/planilhaDaLista.js'
 import { sugerirMapeamento } from '../js/lib/importacao.js'
@@ -21,6 +22,32 @@ describe('lista: importar planilha', () => {
     assert.deepEqual(['Sim', 'x', 1, true, 'Presente', 'NÃO', 'n', 'Faltou', 'Outros', '', 'talvez'].map(lerParticipou), [
       'participou', 'participou', 'participou', 'participou', 'participou', 'nao_participou', 'nao_participou', 'nao_participou', 'outros', '', null,
     ])
+  })
+
+  it('Treinamento CAE: lê CPF, telefone, cadastro no CAE e último evento do formulário', () => {
+    const cabecalho = ['Carimbo de data/hora', 'Nome Completo', 'CPF, caso deseje o certificado', 'Telefone para contato', 'Você já é cadastrado no CAE?', 'Esteve no último evento?']
+    const campos = camposDaPlanilhaDaLista({ tipo: 'Treinamento CAE' })
+    assert.deepEqual(sugerirMapeamento(cabecalho, campos), { nome: 1, participou: -1, observacao: -1, cpf: 2, telefone: 3, cadastradoNoCae: 4, ultimoEvento: 5 })
+    assert.equal(camposDaPlanilhaDaLista({ tipo: 'Evento' }), CAMPOS_DA_PLANILHA_DA_LISTA)
+    assert.deepEqual(lerDadosDoCae({ cpf: '123.456.789-09', telefone: '(71) 99999-8888', cadastradoNoCae: 'SIM', ultimoEvento: 'Não' }), {
+      dados: { cpf: '12345678909', telefone: '71999998888', cadastradoNoCae: 'Sim', ultimoEvento: 'Não' },
+      avisos: [],
+    })
+    const incompleto = lerDadosDoCae({ cpf: '1234', telefone: '9999', cadastradoNoCae: 'Acho que sim', ultimoEvento: '' })
+    assert.deepEqual(incompleto.dados, { cpf: '1234', telefone: '9999', cadastradoNoCae: 'Acho que sim' })
+    assert.equal(incompleto.avisos.length, 2)
+    assert.deepEqual(lerDadosDoCae({ nome: 'Só o nome' }), { dados: {}, avisos: [] })
+
+    // Grava na presença nova e atualiza quem já está (só o que a planilha tem e mudou).
+    const presencas = [{ id: 'eletricista_e1', tipoPessoa: 'eletricista', pessoaId: 'e1', nome: 'Eli Eletricista', convocado: true, presente: false, telefone: '71999998888' }]
+    const registros = [
+      { linha: 2, valores: { nome: 'Ana Exemplo Santos', participou: '', observacao: '', cpf: '12345678909', telefone: '', cadastradoNoCae: 'Sim', ultimoEvento: 'Não' } },
+      { linha: 3, valores: { nome: 'Eli Eletricista', participou: '', observacao: '', cpf: '', telefone: '71 99999-8888', cadastradoNoCae: 'Não', ultimoEvento: '' } },
+    ]
+    const previa = prepararPlanilhaDaLista({ registros, colaboradores, eletricistas, presencas })
+    const ops = operacoesDaPlanilhaDaLista(previa, { listaId: 'l1', quem: 'Ivie', novoId: () => 'x', agora: () => 'A' })
+    assert.deepEqual([ops[0].dados.cpf, ops[0].dados.cadastradoNoCae, ops[0].dados.ultimoEvento, 'telefone' in ops[0].dados], ['12345678909', 'Sim', 'Não', false])
+    assert.deepEqual(ops[1], { tipo: 'atualizar', caminho: 'listas/l1/presencas/eletricista_e1', dados: { cadastradoNoCae: 'Não' } })
   })
 
   it('acha a pessoa pelo nome: igual, desligado, eletricista ou um só parecido', () => {

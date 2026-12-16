@@ -85,6 +85,12 @@ prévia antes de gravar:
 Se a planilha é a lista de quem esteve na ação, deixe marcada **Quem está na planilha participou** (ela já vem marcada
 quando a data da lista passou).
 
+Nas listas de **Treinamento CAE**, a importação também lê as colunas do formulário de inscrição: **CPF** (para o
+certificado), **Telefone**, **Já é cadastrado no CAE?** e **Esteve no último evento?**. Os títulos do formulário são
+reconhecidos sozinhos. Essas informações aparecem em Convocados (coluna **Inscrição no CAE**), ao tocar no nome no
+check-in e nas planilhas baixadas (**Baixar presentes** e **Baixar lista completa**). Quem já está na lista recebe o
+que a planilha tiver; célula vazia não apaga nada.
+
 ## Outras pessoas (Diretoria e prestadores de serviço)
 
 Na aba **Outras pessoas** ficam quem não é colaborador mas entra nas listas, como a Diretoria e os prestadores de
@@ -307,6 +313,9 @@ entre no GitHub com uma conta que tenha acesso à organização Marketing-Eletri
 
 A mais recente primeiro. Cada alteração entra aqui no mesmo envio em que vai para o site.
 
+- **16/12/2026**: nas listas de **Treinamento CAE**, a **Importar planilha** lê também **CPF**, **Telefone**, **Já é
+  cadastrado no CAE?** e **Esteve no último evento?** (colunas C a F do formulário de inscrição). Elas aparecem em
+  Convocados, ao tocar no nome no check-in e nas planilhas baixadas.
 - **10/12/2026**: pessoa de **fornecedor** e de **Outras pessoas** conta sempre como **convocada**, mesmo quando entra
   pelo check-in em "Adicionar participante não convocado" (vale também para quem já estava nas listas). E o
   **sorteio** passa a ser só para **colaboradores e eletricistas**: fornecedores, Outras pessoas e convidados ficam

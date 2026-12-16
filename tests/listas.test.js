@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
   CABECALHO_COMPLETA, CABECALHO_PRESENTES, CABECALHO_SORTEIO, cabecalhoCompleta, cabecalhoPresentes, linhasDoSorteio, participaDoSorteio,
-  rotuloDoSorteio, podeEntrarNoSorteio, ehConvocado, LOCAIS, PAIS_E_MAES, TODAS_AS_LOJAS, colaboradoresDoGrupo, contarPresencas, ehAcaoDeEndomarketing,
+  rotuloDoSorteio, podeEntrarNoSorteio, ehConvocado, ehTreinamentoCae, formatarCpf, temDadosDoCae, LOCAIS, PAIS_E_MAES, TODAS_AS_LOJAS, colaboradoresDoGrupo, contarPresencas, ehAcaoDeEndomarketing,
   ehDaLoja, ehDoTipo, SITUACOES_DO_CHECKIN, contaComoFalta, limparObservacao, mudancaDeSituacao, situacaoDaPresenca, situacaoNoCheckin, ehListaDeAniversario, filtrarListas, fornecedorJaNaLista, funcaoDaPresenca,
   historicoDaPessoa, idDaPresenca, linhasCompleta, linhasPresentes, listasDaMarca, marcaDaPresenca, nomeComFuncao, nomeDoArquivoDaLista, ondeE,
   pessoasNaLista, presencaDeColaborador,
@@ -123,6 +123,18 @@ describe('listas: presenças', () => {
     assert.equal(linhasCompleta(presencas, { sorteio: true }).find((l) => l[0] === 'Eva').at(-1), 'Sim')
     assert.deepEqual(CABECALHO_SORTEIO[0], 'Nome')
     assert.deepEqual(linhasDoSorteio(presencas), [['Bia', 'Colaborador', 'RH · Aracaju']])
+  })
+
+  it('Treinamento CAE: planilhas com CPF, telefone, cadastro no CAE e último evento', () => {
+    const p = { ...presencaDeEletricista({ id: 'e1', nome: 'Eli', vendedorNome: '' }), presente: true, cpf: '12345678909', telefone: '71999998888', cadastradoNoCae: 'Sim', ultimoEvento: 'Não' }
+    assert.ok(ehTreinamentoCae({ tipo: 'Treinamento CAE' }))
+    assert.ok(!ehTreinamentoCae({ tipo: 'Evento' }))
+    assert.deepEqual(cabecalhoPresentes({ cae: true, sorteio: true }).slice(4), ['CPF', 'Telefone', 'Já é cadastrado no CAE?', 'Esteve no último evento?', 'Participa do sorteio'])
+    assert.deepEqual(linhasPresentes([p], { cae: true, sorteio: true })[0].slice(4), ['123.456.789-09', '(71) 99999-8888', 'Sim', 'Não', 'Sim'])
+    assert.equal(linhasCompleta([p], { cae: true }).at(0).length, cabecalhoCompleta({ cae: true }).length)
+    assert.equal(formatarCpf('1234'), '1234')
+    assert.ok(temDadosDoCae(p))
+    assert.ok(!temDadosDoCae({ nome: 'Sem dados' }))
   })
 
   it('fornecedor e Outras pessoas contam sempre como convocados', () => {

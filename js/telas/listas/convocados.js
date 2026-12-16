@@ -7,7 +7,8 @@ import { mensagemDeErro } from '../../lib/erros.js'
 import { vendedoresDosEletricistas } from '../../lib/eletricistas.js'
 import { FUNCOES_DO_FORNECEDOR, pessoasDoFornecedor } from '../../lib/fornecedores.js'
 import {
-  PAIS_E_MAES, TIPOS_DE_PESSOA, TODAS_AS_LOJAS, colaboradoresDoGrupo, ehConvocado, fornecedorJaNaLista, idDaPresenca, pessoasNaLista, presencaDeColaborador,
+  PAIS_E_MAES, TIPOS_DE_PESSOA, TODAS_AS_LOJAS, colaboradoresDoGrupo, ehConvocado, ehTreinamentoCae, fornecedorJaNaLista, idDaPresenca,
+  pessoasNaLista, presencaDeColaborador,
   presencaDeEletricista, presencaDeFornecedor, presencaDeOutraPessoa, tipoDaPresenca,
 } from '../../lib/listas.js'
 import { GRUPOS_DE_OUTRAS_PESSOAS } from '../../lib/outrasPessoas.js'
@@ -20,6 +21,7 @@ import {
 import { el, icone, trocar } from '../../ui/dom.js'
 import { campoEscolherPessoa } from '../../ui/escolherPessoa.js'
 import { avisoDasRegras } from '../outrasPessoas/formulario.js'
+import { dadosDoCae } from './cae.js'
 import { abrirPlanilhaNaLista } from './planilha.js'
 import { marcaDoSorteio } from './sorteio.js'
 import { tirarDaLista } from './tirar.js'
@@ -94,6 +96,8 @@ export function montarConvocados(caixa, ctx) {
           { rotulo: 'Convocado', celula: (p) => (ehConvocado(p) ? 'Sim' : etiqueta('Não convocado', 'alerta')) },
           { rotulo: 'Presente', celula: (p) => (p.presente ? etiqueta('Presente', 'forte') : 'Não') },
           { rotulo: 'Sorteio', celula: (p) => marcaDoSorteio(p, { listaId: ctx.lista().id, podeMarcar: admin }) },
+          // Treinamento CAE: CPF, telefone, cadastro no CAE e último evento, vindos da planilha de inscrição.
+          ehTreinamentoCae(ctx.lista()) && { rotulo: 'Inscrição no CAE', ordenavel: false, celula: dadosDoCae },
           admin && {
             rotulo: 'Ações',
             classe: 'tabela__acoes',

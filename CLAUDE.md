@@ -165,7 +165,8 @@ Nomes exatos (as regras dependem deles):
 - `listas/{id}/presencas/{id}`: `tipoPessoa` (`"colaborador"` | `"eletricista"` | `"fornecedor"` | `"outro"` |
   `"convidado"`), `pessoaId` (vazio para fornecedor e convidado), `nome`, `detalhe` (setor e loja;
   "Vendedor: Nome"; nome da marca; "Convidado"; empresa ou função), `grupo` (só em `"outro"`), `sorteio` (só depois
-  que alguém toca no botão Sorteio), `fornecedorId`,
+  que alguém toca no botão Sorteio), `cpf`, `telefone`, `cadastradoNoCae`, `ultimoEvento` (só no Treinamento CAE,
+  vindos da planilha de inscrição), `fornecedorId`,
   `convocado`, `presente`, `horaCheckin`, `checkinPor` (nome de quem fez o check-in). Colaborador, eletricista e outra
   pessoa usam o ID `colaborador_{id}`, `eletricista_{id}` e `outro_{id}`: a mesma pessoa nunca entra duas vezes.
   Convocado na tela e nas contas é `ehConvocado(p)` (`js/lib/listas.js`): o campo `convocado` ou `tipoPessoa`
@@ -289,6 +290,19 @@ Tela em `js/telas/listas.js` (visão geral e página da lista) com as partes em 
   fora. `contarNaoAchados` dá `{ cadastrar, deFora }` para os números do topo ("Novos em Outras pessoas", "Ficam de
   fora"). `abrirImportador` passa `{ atualizar }` como segundo argumento de `celula`: a caixa chama `atualizar()` e os
   números do topo e o botão são refeitos sem redesenhar a tabela.
+- Inscrição no Treinamento CAE (16/12/2026, a pedido: "nos treinamentos do CAE, eu preciso adicionar as colunas de
+  informações do C ao F", do formulário com Carimbo de data/hora, Nome Completo, "CPF, caso deseje o certificado",
+  "Telefone para contato", "Você já é cadastrado no CAE?" e "Esteve no último evento?"). Só em lista com tipo
+  `"Treinamento CAE"` (`ehTreinamentoCae`): `camposDaPlanilhaDaLista(lista)` junta `CAMPOS_DA_PLANILHA_DO_CAE` (com os
+  títulos do formulário nos sinônimos) aos campos de sempre. `lerDadosDoCae` (`js/lib/planilhaDaLista.js`, com testes):
+  CPF só com os 11 números (incompleto fica como veio, com aviso), telefone por `normalizarWhatsapp` (idem), as duas
+  perguntas viram "Sim"/"Não" quando claras (senão o texto, até 60 letras). Gravado na presença em `cpf`, `telefone`,
+  `cadastradoNoCae` e `ultimoEvento` (nova: todos os que a planilha tem; já na lista: `mudancaNaPresenca` só muda o
+  que veio preenchido e é diferente). `CAMPOS_DO_CAE` em `js/lib/listas.js` (`rotulo` = título nas planilhas, `curto` =
+  nas telas), `valorDoCae` (CPF e telefone com máscara), `temDadosDoCae`; `dadosDoCae` (`js/telas/listas/cae.js`)
+  mostra em Convocados (coluna "Inscrição no CAE") e na janela do nome no check-in. Planilhas: a tela pede
+  `{ sorteio: true, cae: ehTreinamentoCae(l) }`; as colunas do CAE vêm antes de "Participa do sorteio". O telefone
+  fica só na presença (não vai para o WhatsApp do cadastro do eletricista, que exige a autorização LGPD).
 - Admin cria, edita, encerra, reabre e exclui (apaga as presenças junto, com confirmação). Nova
   lista abre direto em Convocados.
 - Convocados (admin): colaboradores um a um, setor inteiro ou loja inteira (só ativos e quem ainda

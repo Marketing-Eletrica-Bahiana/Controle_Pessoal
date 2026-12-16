@@ -6,7 +6,7 @@ import { mensagemDeErro } from '../../lib/erros.js'
 import {
   LIMITE_DA_OBSERVACAO, SITUACOES_DO_CHECKIN, avisoDosParticipantes, contarPresencas, ehConvocado, idDaPresenca, limparObservacao,
   participaDoSorteio, podeEntrarNoSorteio, presencaDeColaborador, presencaDeConvidado, presencaDeEletricista, presencaDeOutraPessoa, presencasParaCheckin, rotuloDaSituacao,
-  separarParticipantes, situacaoNoCheckin, tipoDaPresenca,
+  separarParticipantes, situacaoNoCheckin, tipoDaPresenca, ehTreinamentoCae, temDadosDoCae,
 } from '../../lib/listas.js'
 import { combinaBusca, compararTexto, formatarNumero, limparEspacos, plural } from '../../lib/texto.js'
 import { pode } from '../../lib/papeis.js'
@@ -15,6 +15,7 @@ import {
 } from '../../ui/componentes.js'
 import { el, icone, trocar } from '../../ui/dom.js'
 import { abrirFormularioEletricista } from '../eletricistas/formulario.js'
+import { dadosDoCae } from './cae.js'
 import { abrirPlanilhaNaLista } from './planilha.js'
 import { botaoDoSorteio } from './sorteio.js'
 import { tirarDaLista } from './tirar.js'
@@ -275,6 +276,8 @@ function abrirSituacao(ctx, presencaId) {
     'form',
     { class: 'formulario', novalidate: true },
     el('p', { class: 'texto-suave' }, etiqueta(tipoDaPresenca(atual)), ' ', atual.detalhe ?? ''),
+    // Treinamento CAE: o que a pessoa respondeu na inscrição (CPF, telefone, cadastro no CAE, último evento).
+    ehTreinamentoCae(ctx.lista()) && temDadosDoCae(atual) && dadosDoCae(atual),
     el('fieldset', { class: 'campo' }, el('legend', { class: 'campo__rotulo' }, 'Situação'), el('div', { class: 'segmentado controle__status', role: 'group', 'aria-label': 'Situação' }, botoes)),
     campo({ rotulo: 'Observação', opcional: true, entrada: observacao, ajuda: `Até ${LIMITE_DA_OBSERVACAO} letras. Em "Outros", conte o motivo aqui.` }).no,
     el(

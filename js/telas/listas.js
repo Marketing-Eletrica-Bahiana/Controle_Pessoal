@@ -6,7 +6,7 @@ import { definirStatusDaLista, excluirLista, ouvirPresencas } from '../dados/lis
 import { formatarData } from '../lib/datas.js'
 import { mensagemDeErro } from '../lib/erros.js'
 import {
-  CABECALHO_SORTEIO, TODOS_OS_TIPOS, anosDasListas, cabecalhoCompleta, cabecalhoPresentes, ehListaDeAniversario, filtrarListas,
+  CABECALHO_SORTEIO, TODOS_OS_TIPOS, anosDasListas, cabecalhoCompleta, cabecalhoPresentes, ehListaDeAniversario, ehTreinamentoCae, filtrarListas,
   linhasCompleta, linhasDoSorteio, linhasPresentes, nomeDoArquivoDaLista, ondeE, quandoE,
 } from '../lib/listas.js'
 import { pode } from '../lib/papeis.js'
@@ -205,8 +205,9 @@ function montarDetalhe(raiz, { pessoa, params }) {
   function desenharTopo(l) {
     const parte = parteAtual()
     const marcas = (l.fornecedores ?? []).map((f) => dados.fornecedores.find((x) => x.id === f)?.nome).filter(Boolean)
-    // Toda lista tem o sorteio marcado no check-in: as planilhas dizem quem participa.
-    const comSorteio = { sorteio: true }
+    // Toda lista tem o sorteio marcado no check-in: as planilhas dizem quem participa. No Treinamento CAE, também o CPF
+    // (para o certificado), o telefone, o cadastro no CAE e o último evento.
+    const comSorteio = { sorteio: true, cae: ehTreinamentoCae(l) }
     trocar(
       topo,
       cabecalhoPagina({ titulo: l.nome, icone: 'clipboard-list', voltar: { href: '#/listas', texto: 'Listas' } }),

@@ -5,8 +5,9 @@
 import { importarPlanilhaNaLista } from '../../dados/listas.js'
 import { hojeISO } from '../../lib/datas.js'
 import { GRUPOS_DE_OUTRAS_PESSOAS } from '../../lib/outrasPessoas.js'
+import { CAMPOS_DO_CAE, valorDoCae } from '../../lib/listas.js'
 import {
-  CAMPOS_DA_PLANILHA_DA_LISTA, contarGravacoesDaPlanilha, contarNaoAchados, marcacaoDoItem, noCadastro, observacaoDoItem,
+  camposDaPlanilhaDaLista, contarGravacoesDaPlanilha, contarNaoAchados, marcacaoDoItem, noCadastro, observacaoDoItem,
   prepararPlanilhaDaLista,
 } from '../../lib/planilhaDaLista.js'
 import { formatarNumero, plural } from '../../lib/texto.js'
@@ -54,7 +55,8 @@ export function abrirPlanilhaNaLista(ctx) {
       'A planilha precisa de uma coluna com o nome da pessoa. Se tiver, também: "Participou?" (Sim, Não ou Outros) e "Observação". ' +
       'Os nomes são procurados nos colaboradores (inclusive desligados), nos eletricistas e em Outras pessoas; quem já está na lista recebe a situação e a observação da planilha. ' +
       'Quem não estiver em nenhum cadastro pode ser cadastrado em Outras pessoas na hora.',
-    campos: CAMPOS_DA_PLANILHA_DA_LISTA,
+    // Treinamento CAE: também CPF, telefone, cadastro no CAE e último evento (colunas C a F do formulário).
+    campos: camposDaPlanilhaDaLista(lista),
     opcoes: [
       {
         chave: 'participaram',
@@ -98,6 +100,8 @@ export function abrirPlanilhaNaLista(ctx) {
       { rotulo: 'Outras pessoas', celula: (i, contexto) => (i.situacao === 'naoEncontrado' && podeCadastrar ? escolhaDaLinha(i, contexto) : '') },
       { rotulo: 'Marcar como', celula: marcacaoDoItem },
       { rotulo: 'Observação', celula: observacaoDoItem },
+      // Só aparecem quando a planilha tem a coluna (a janela esconde coluna vazia).
+      ...CAMPOS_DO_CAE.map((c) => ({ rotulo: c.curto, celula: (i) => (i.cae ? valorDoCae(i.cae, c.chave) : '') })),
     ],
     contarGravacoes: (previa) => contarGravacoesDaPlanilha(previa, ctx.pessoa.nome),
     textoDoBotao: (total) => `Gravar ${plural(total, 'pessoa', 'pessoas')} na lista`,

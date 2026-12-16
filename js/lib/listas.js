@@ -2,6 +2,7 @@
 import { LOJAS } from '../config.js'
 import { formatarData, formatarHora, hojeISO, lerData, diasEntre } from './datas.js'
 import { ehSetorComercial } from './colaboradores.js'
+import { formatarWhatsapp } from './contato.js'
 import { compararTexto, combinaBusca, limparEspacos, normalizar, plural } from './texto.js'
 
 export const TIPOS_DE_LISTA = ['Treinamento CAE', 'Treinamento Comercial', 'Evento', 'Ação de Endomarketing', 'Outro']
@@ -74,6 +75,26 @@ const TIPOS_DO_SORTEIO = ['colaborador', 'eletricista']
 export const podeEntrarNoSorteio = (p) => TIPOS_DO_SORTEIO.includes(p?.tipoPessoa)
 export const participaDoSorteio = (p) => podeEntrarNoSorteio(p) && p.sorteio !== false
 export const rotuloDoSorteio = (p) => (participaDoSorteio(p) ? 'No sorteio' : 'Fora do sorteio')
+
+// Informações do formulário de inscrição dos treinamentos do CAE (pedido de 16/12/2026): CPF (para o certificado),
+// telefone para contato, se já é cadastrado no CAE e se esteve no último evento. Vêm da importação da planilha (colunas
+// C a F do formulário) e ficam na presença, com estes nomes de campo. Só nas listas do tipo "Treinamento CAE".
+export const TIPO_CAE = 'Treinamento CAE'
+export const ehTreinamentoCae = (lista) => lista?.tipo === TIPO_CAE
+// rotulo: título nas planilhas baixadas; curto: o que aparece nas telas.
+export const CAMPOS_DO_CAE = [
+  { chave: 'cpf', rotulo: 'CPF', curto: 'CPF' },
+  { chave: 'telefone', rotulo: 'Telefone', curto: 'Telefone' },
+  { chave: 'cadastradoNoCae', rotulo: 'Já é cadastrado no CAE?', curto: 'Cadastrado no CAE' },
+  { chave: 'ultimoEvento', rotulo: 'Esteve no último evento?', curto: 'Último evento' },
+]
+export const formatarCpf = (cpf) => {
+  const n = String(cpf ?? '')
+  return /^\d{11}$/.test(n) ? `${n.slice(0, 3)}.${n.slice(3, 6)}.${n.slice(6, 9)}-${n.slice(9)}` : n
+}
+// Valor mostrado de um campo do CAE (CPF e telefone com máscara).
+export const valorDoCae = (p, chave) => (chave === 'cpf' ? formatarCpf(p?.cpf) : chave === 'telefone' ? formatarWhatsapp(p?.telefone) : String(p?.[chave] ?? ''))
+export const temDadosDoCae = (p) => CAMPOS_DO_CAE.some((c) => String(p?.[c.chave] ?? '').trim())
 
 // Convocado: quem o admin chamou para a lista. Pessoa de fornecedor e de Outras pessoas está sempre convocada, mesmo
 // quando entrou pelo check-in em "Adicionar participante não convocado" (pedido de 10/12/2026: "se eu coloco uma pessoa
@@ -317,20 +338,27 @@ const tipoDe = tipoDaPresenca
 
 const simOuNao = (valor) => (valor ? 'Sim' : 'Não')
 
-// "Baixar presentes": a primeira coluna é "Nome" (o sorteador procura essa coluna). Com { sorteio: true } (a tela da
-// lista sempre pede), ganha a coluna "Participa do sorteio" no fim.
+// Colunas a mais das planilhas: { cae: true } (Treinamento CAE) põe CPF, telefone, cadastro no CAE e último evento;
+// { sorteio: true } (a tela da lista sempre pede) põe "Participa do sorteio" no fim.
+const cabecalhoExtra = ({ sorteio = false, cae = false }) => [...(cae ? CAMPOS_DO_CAE.map((c) => c.rotulo) : []), ...(sorteio ? [COLUNA_DO_SORTEIO] : [])]
+const colunasExtras = (p, { sorteio = false, cae = false }) => [
+  ...(cae ? CAMPOS_DO_CAE.map((c) => valorDoCae(p, c.chave)) : []),
+  ...(sorteio ? [simOuNao(participaDoSorteio(p))] : []),
+]
+
+// "Baixar presentes": a primeira coluna é "Nome" (o sorteador procura essa coluna).
 export const CABECALHO_PRESENTES = ['Nome', 'Tipo', 'Detalhe', 'Hora do check-in']
 export const COLUNA_DO_SORTEIO = 'Participa do sorteio'
-export const cabecalhoPresentes = ({ sorteio = false } = {}) => (sorteio ? [...CABECALHO_PRESENTES, COLUNA_DO_SORTEIO] : CABECALHO_PRESENTES)
-export const linhasPresentes = (presencas, { sorteio = false } = {}) =>
+export const cabecalhoPresentes = (extras = {}) => [...CABECALHO_PRESENTES, ...cabecalhoExtra(extras)]
+export const linhasPresentes = (presencas, extras = {}) =>
   presencas
     .filter((p) => p.presente)
     .sort((a, b) => compararTexto(a.nome, b.nome))
-    .map((p) => [p.nome, tipoDe(p), p.detalhe ?? '', horaDe(p), ...(sorteio ? [simOuNao(participaDoSorteio(p))] : [])])
+    .map((p) => [p.nome, tipoDe(p), p.detalhe ?? '', horaDe(p), ...colunasExtras(p, extras)])
 
 export const CABECALHO_COMPLETA = ['Nome', 'Tipo', 'Detalhe', 'Convocado', 'Presente', 'Hora do check-in', 'Check-in feito por', 'Situação', 'Observação']
-export const cabecalhoCompleta = ({ sorteio = false } = {}) => (sorteio ? [...CABECALHO_COMPLETA, COLUNA_DO_SORTEIO] : CABECALHO_COMPLETA)
-export const linhasCompleta = (presencas, { sorteio = false } = {}) =>
+export const cabecalhoCompleta = (extras = {}) => [...CABECALHO_COMPLETA, ...cabecalhoExtra(extras)]
+export const linhasCompleta = (presencas, extras = {}) =>
   [...presencas]
     .sort((a, b) => compararTexto(a.nome, b.nome))
     .map((p) => [
@@ -343,7 +371,7 @@ export const linhasCompleta = (presencas, { sorteio = false } = {}) =>
       p.presente ? p.checkinPor ?? '' : '',
       rotuloDaSituacao(situacaoNoCheckin(p)) || 'Sem marcação',
       p.observacao ?? '',
-      ...(sorteio ? [simOuNao(participaDoSorteio(p))] : []),
+      ...colunasExtras(p, extras),
     ])
 
 // "Baixar lista do sorteio": só quem está presente e participa, com "Nome" na primeira coluna (para o sorteador).

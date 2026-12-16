@@ -2378,6 +2378,24 @@ a.tabela__nome:hover {
   opacity: 0.6;
 }
 
+/* Inscrição no Treinamento CAE (CPF, telefone, cadastro no CAE, último evento): uma informação por linha. */
+.dados-do-cae {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--texto-suave);
+}
+
+.dados-do-cae li {
+  white-space: nowrap;
+}
+
+.dados-do-cae strong {
+  color: var(--marinho);
+}
+
 /* "N presentes no sorteio" com "Tirar todos do sorteio" / "Pôr todos no sorteio" ao lado. */
 .checkin__linha-do-sorteio {
   display: flex;
