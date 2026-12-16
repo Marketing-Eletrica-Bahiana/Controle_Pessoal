@@ -2,7 +2,7 @@
 import { LOJAS } from '../config.js'
 import { formatarData, formatarHora, hojeISO, lerData, diasEntre } from './datas.js'
 import { ehSetorComercial } from './colaboradores.js'
-import { formatarWhatsapp } from './contato.js'
+import { formatarCpf, formatarWhatsapp } from './contato.js'
 import { compararTexto, combinaBusca, limparEspacos, normalizar, plural } from './texto.js'
 
 export const TIPOS_DE_LISTA = ['Treinamento CAE', 'Treinamento Comercial', 'Evento', 'Ação de Endomarketing', 'Outro']
@@ -88,10 +88,7 @@ export const CAMPOS_DO_CAE = [
   { chave: 'cadastradoNoCae', rotulo: 'Já é cadastrado no CAE?', curto: 'Cadastrado no CAE' },
   { chave: 'ultimoEvento', rotulo: 'Esteve no último evento?', curto: 'Último evento' },
 ]
-export const formatarCpf = (cpf) => {
-  const n = String(cpf ?? '')
-  return /^\d{11}$/.test(n) ? `${n.slice(0, 3)}.${n.slice(3, 6)}.${n.slice(6, 9)}-${n.slice(9)}` : n
-}
+export { formatarCpf }
 // Valor mostrado de um campo do CAE (CPF e telefone com máscara).
 export const valorDoCae = (p, chave) => (chave === 'cpf' ? formatarCpf(p?.cpf) : chave === 'telefone' ? formatarWhatsapp(p?.telefone) : String(p?.[chave] ?? ''))
 export const temDadosDoCae = (p) => CAMPOS_DO_CAE.some((c) => String(p?.[c.chave] ?? '').trim())

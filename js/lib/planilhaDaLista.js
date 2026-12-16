@@ -1,13 +1,13 @@
 // "Importar planilha" em Convocados (pedido de 27/11/2026): cada linha é uma pessoa, com o nome e, se a planilha
 // tiver, se participou e a observação. O nome é procurado nos colaboradores (ativos primeiro, depois desligados, para
 // listas antigas), nos eletricistas e em Outras pessoas. Regras puras; a tela fica em js/telas/listas/planilha.js.
-import { normalizarWhatsapp } from './contato.js'
+import { normalizarCpf, normalizarWhatsapp } from './contato.js'
 import {
   CAMPOS_DO_CAE, ehTreinamentoCae, idDaPresenca, limparObservacao, presencaDeColaborador, presencaDeConvidado, presencaDeEletricista,
   presencaDeOutraPessoa, rotuloDaSituacao, situacaoNoCheckin,
 } from './listas.js'
 import { GRUPOS_DE_OUTRAS_PESSOAS } from './outrasPessoas.js'
-import { combinaBusca, limparEspacos, normalizar } from './texto.js'
+import { combinaBusca, lerSimOuNao, limparEspacos, normalizar } from './texto.js'
 
 export const CAMPOS_DA_PLANILHA_DA_LISTA = [
   {
@@ -32,17 +32,6 @@ export const CAMPOS_DA_PLANILHA_DO_CAE = [
 
 export const camposDaPlanilhaDaLista = (lista) => (ehTreinamentoCae(lista) ? [...CAMPOS_DA_PLANILHA_DA_LISTA, ...CAMPOS_DA_PLANILHA_DO_CAE] : CAMPOS_DA_PLANILHA_DA_LISTA)
 
-const SIM = ['sim', 's', 'yes', 'x', '1', 'true']
-const NAO = ['nao', 'n', 'no', '0', 'false']
-// "Sim" ou "Não" quando a resposta é clara; senão, o texto da planilha (até 60 letras).
-const lerSimOuNao = (valor) => {
-  const t = normalizar(valor)
-  if (!t) return ''
-  if (SIM.includes(t)) return 'Sim'
-  if (NAO.includes(t)) return 'Não'
-  return limparEspacos(valor).slice(0, 60)
-}
-
 // Os campos do CAE de uma linha (só os preenchidos) e os avisos. CPF e telefone ficam só com os números quando estão
 // completos; incompletos, ficam como vieram, com aviso.
 export function lerDadosDoCae(valores) {
@@ -50,8 +39,8 @@ export function lerDadosDoCae(valores) {
   const avisos = []
   const cpfLido = limparEspacos(valores.cpf)
   if (cpfLido) {
-    const numeros = cpfLido.replace(/\D/g, '')
-    if (numeros.length === 11) dados.cpf = numeros
+    const numeros = normalizarCpf(cpfLido)
+    if (numeros) dados.cpf = numeros
     else {
       dados.cpf = cpfLido.slice(0, 20)
       avisos.push(`CPF "${cpfLido}" não tem 11 números; fica como está.`)

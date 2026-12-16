@@ -1,10 +1,14 @@
 // Regras dos eletricistas do CAE: WhatsApp, autorização LGPD, vendedor, validação e importação.
 import { formatarData, dataISO, lerDataDaPlanilha, montarISO } from './datas.js'
 import { ehSetorComercial } from './colaboradores.js'
-import { formatarWhatsapp, normalizarWhatsapp } from './contato.js'
-import { compararTexto, combinaBusca, limparEspacos, normalizar } from './texto.js'
+import { formatarCpf, formatarWhatsapp, normalizarCpf, normalizarWhatsapp } from './contato.js'
+import { compararTexto, combinaBusca, lerSimOuNao, limparEspacos, normalizar } from './texto.js'
 
-export { formatarWhatsapp, linkDoWhatsapp, mascararTelefone, normalizarWhatsapp } from './contato.js'
+export { formatarCpf, formatarWhatsapp, linkDoWhatsapp, mascararCpf, mascararTelefone, normalizarWhatsapp } from './contato.js'
+
+// CPF (para o certificado) e "Já é cadastrado no CAE?" (pedido de 16/12/2026), como no formulário de inscrição dos
+// treinamentos. cadastradoNoCae: "Sim", "Não" ou "" (não informado).
+export const RESPOSTAS_DO_CADASTRO_NO_CAE = ['Sim', 'Não']
 
 export const TEXTO_LGPD = 'O eletricista autorizou o uso dos dados para contato da Elétrica Bahiana (LGPD)'
 
@@ -31,12 +35,24 @@ export function acharVendedor(colaboradores, nome) {
 
 // Cadastro
 
-// entrada: { nome, whatsapp, consentimento, vendedor: { id, nome } | null }
+// entrada: { nome, whatsapp, consentimento, vendedor: { id, nome } | null, cpf, cadastradoNoCae }
 export function validarEletricista(entrada, { eletricistas = [], idAtual = null } = {}) {
   const erros = {}
   const nome = limparEspacos(entrada.nome)
   const consentimento = entrada.consentimento === true
   let whatsapp = ''
+  let cpf = ''
+
+  if (limparEspacos(entrada.cpf)) {
+    const numeros = normalizarCpf(entrada.cpf)
+    if (!numeros) erros.cpf = 'Use os 11 números do CPF.'
+    else {
+      const dono = eletricistas.find((e) => e.id !== idAtual && e.cpf === numeros)
+      if (dono) erros.cpf = `Esse CPF já está no cadastro de ${dono.nome}.`
+      else cpf = numeros
+    }
+  }
+  const cadastradoNoCae = RESPOSTAS_DO_CADASTRO_NO_CAE.includes(entrada.cadastradoNoCae) ? entrada.cadastradoNoCae : ''
 
   if (!nome) erros.nome = 'Informe o nome.'
   else if (nome.length > 120) erros.nome = 'Use até 120 letras.'
@@ -65,6 +81,8 @@ export function validarEletricista(entrada, { eletricistas = [], idAtual = null 
       vendedorId: entrada.vendedor?.id ?? '',
       vendedorNome: entrada.vendedor?.nome ?? '',
       consentimentoLgpd: consentimento,
+      cpf,
+      cadastradoNoCae,
     },
   }
 }
@@ -88,10 +106,18 @@ export function vendedoresDosEletricistas(eletricistas) {
 
 // Importação
 
+// "Já é cadastrado no CAE?" vem antes de "Data de cadastro": na busca por títulos parecidos, cada coluna serve a um
+// campo só, e o primeiro campo da lista escolhe primeiro.
 export const CAMPOS_DA_PLANILHA = [
   { chave: 'nome', rotulo: 'Nome', obrigatorio: true, sinonimos: ['nome', 'nome completo', 'eletricista', 'nome do eletricista'] },
   { chave: 'whatsapp', rotulo: 'WhatsApp', sinonimos: ['whatsapp', 'whats', 'zap', 'celular', 'telefone', 'fone', 'contato'] },
+  { chave: 'cpf', rotulo: 'CPF', sinonimos: ['cpf', 'cpf caso deseje o certificado', 'documento'] },
   { chave: 'vendedor', rotulo: 'Vendedor', sinonimos: ['vendedor', 'vendedora', 'consultor', 'nome do vendedor'] },
+  {
+    chave: 'cadastradoNoCae',
+    rotulo: 'Já é cadastrado no CAE? (Sim ou Não)',
+    sinonimos: ['ja e cadastrado no cae', 'voce ja e cadastrado no cae', 'cadastrado no cae', 'ja e cadastrado', 'cadastro no cae'],
+  },
   { chave: 'lgpd', rotulo: 'Autorizou LGPD (Sim ou Não)', sinonimos: ['autorizou lgpd', 'lgpd', 'autorizou', 'consentimento lgpd', 'autorizacao', 'aceite'] },
   { chave: 'dataCadastro', rotulo: 'Data de cadastro', tipo: 'data', sinonimos: ['data de cadastro', 'data cadastro', 'cadastro', 'data de inscricao', 'inscricao'] },
 ]
@@ -101,8 +127,10 @@ const SIM = ['sim', 's', 'x', 'yes', 'ok', 'autorizou', 'autorizado', 'true', '1
 export function prepararImportacao({ registros, eletricistas, colaboradores, todosAutorizaram = false }) {
   const existentes = new Map(eletricistas.map((e) => [normalizar(e.nome), e]))
   const donosDoWhatsapp = new Map(eletricistas.filter((e) => e.whatsapp).map((e) => [e.whatsapp, e]))
+  const donosDoCpf = new Map(eletricistas.filter((e) => e.cpf).map((e) => [e.cpf, e]))
   const vistos = new Set()
   const whatsappsDaPlanilha = new Set()
+  const cpfsDaPlanilha = new Set()
   const itens = registros.map(({ linha, valores }) => {
     const nome = limparEspacos(valores.nome).slice(0, 120)
     const avisos = []
@@ -129,6 +157,25 @@ export function prepararImportacao({ registros, eletricistas, colaboradores, tod
         whatsappsDaPlanilha.add(numeros)
       }
     }
+
+    // CPF: só com 11 números e sem ser de outro eletricista; senão fica em branco, com aviso.
+    const textoCpf = limparEspacos(valores.cpf)
+    if (textoCpf) {
+      const numeros = normalizarCpf(textoCpf)
+      const dono = numeros ? donosDoCpf.get(numeros) : null
+      if (!numeros) avisos.push(`CPF "${textoCpf}" não tem 11 números; fica em branco.`)
+      else if (dono && dono.id !== atual?.id) avisos.push(`CPF já é de ${dono.nome}; fica em branco.`)
+      else if (cpfsDaPlanilha.has(numeros)) avisos.push('CPF repetido na planilha; fica em branco.')
+      else {
+        dados.cpf = numeros
+        cpfsDaPlanilha.add(numeros)
+      }
+    }
+
+    // "Já é cadastrado no CAE?": só Sim ou Não.
+    const resposta = lerSimOuNao(valores.cadastradoNoCae)
+    if (RESPOSTAS_DO_CADASTRO_NO_CAE.includes(resposta)) dados.cadastradoNoCae = resposta
+    else if (resposta) avisos.push(`"Já é cadastrado no CAE?" não entendido ("${resposta}"); use Sim ou Não.`)
 
     const textoVendedor = limparEspacos(valores.vendedor)
     if (textoVendedor) {
@@ -166,7 +213,7 @@ export function operacoesDaImportacao(previa, { atualizarExistentes = true, novo
   const operacoes = []
   for (const item of previa.itens) {
     if (item.situacao === 'novo') {
-      const { nome, whatsapp = '', vendedorId = '', vendedorNome = '', consentimentoLgpd = false, dataCadastro } = item.dados
+      const { nome, whatsapp = '', vendedorId = '', vendedorNome = '', consentimentoLgpd = false, dataCadastro, cpf = '', cadastradoNoCae = '' } = item.dados
       operacoes.push({
         tipo: 'definir',
         caminho: `eletricistas/${novoId('eletricistas')}`,
@@ -175,6 +222,8 @@ export function operacoesDaImportacao(previa, { atualizarExistentes = true, novo
           whatsapp: consentimentoLgpd ? whatsapp : '',
           vendedorId,
           vendedorNome,
+          cpf,
+          cadastradoNoCae,
           consentimentoLgpd,
           dataConsentimento: consentimentoLgpd ? agora() : null,
           dataCadastro: dataCadastro ? dataDoDia(dataCadastro) : agora(),
@@ -197,14 +246,18 @@ export function operacoesDaImportacao(previa, { atualizarExistentes = true, novo
 }
 
 // Planilha "Baixar lista" (as colunas voltam na importação).
-export const CABECALHO_DA_LISTA = ['Nome', 'WhatsApp', 'Vendedor', 'Autorizou LGPD', 'Data do consentimento', 'Data de cadastro', 'Situação']
+export const CABECALHO_DA_LISTA = [
+  'Nome', 'WhatsApp', 'CPF', 'Vendedor', 'Já é cadastrado no CAE?', 'Autorizou LGPD', 'Data do consentimento', 'Data de cadastro', 'Situação',
+]
 
 const dataDe = (d) => (d instanceof Date && !Number.isNaN(d.getTime()) ? formatarData(dataISO(d)) : '')
 
 export const linhaDaLista = (e) => [
   e.nome ?? '',
   formatarWhatsapp(e.whatsapp),
+  formatarCpf(e.cpf),
   e.vendedorNome ?? '',
+  e.cadastradoNoCae ?? '',
   e.consentimentoLgpd ? 'Sim' : 'Não',
   dataDe(e.dataConsentimento),
   dataDe(e.dataCadastro),

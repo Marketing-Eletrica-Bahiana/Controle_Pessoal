@@ -3,7 +3,7 @@
 import { definirAtivoEletricista } from '../dados/eletricistas.js'
 import { ouvirFontes } from '../dados/fontes.js'
 import {
-  CABECALHO_DA_LISTA, SEM_VENDEDOR, dataDoCadastro, filtrarEletricistas, formatarWhatsapp, linhaDaLista, linkDoWhatsapp,
+  CABECALHO_DA_LISTA, SEM_VENDEDOR, dataDoCadastro, filtrarEletricistas, formatarCpf, formatarWhatsapp, linhaDaLista, linkDoWhatsapp,
   vendedoresDosEletricistas,
 } from '../lib/eletricistas.js'
 import { formatarData, hojeISO } from '../lib/datas.js'
@@ -155,6 +155,7 @@ export function montar(raiz, { pessoa, params }) {
                 },
                 { rotulo: 'WhatsApp', celula: botaoWhatsapp },
                 { rotulo: 'Vendedor', celula: (e) => e.vendedorNome || 'Sem vendedor' },
+                { rotulo: 'Cadastrado no CAE', celula: (e) => (e.cadastradoNoCae ? etiqueta(e.cadastradoNoCae, e.cadastradoNoCae === 'Sim' ? 'forte' : '') : el('span', { class: 'texto-suave' }, 'Não informado')) },
                 { rotulo: 'LGPD', celula: (e) => (e.consentimentoLgpd ? etiqueta('Autorizou', 'forte') : etiqueta('Não autorizou', 'alerta')) },
                 { rotulo: 'Cadastro', classe: 'numero', celula: (e) => dataDoCadastro(e.dataCadastro) },
                 admin && { rotulo: 'Ações', classe: 'tabela__acoes', celula: (e) => acoes(e) },
@@ -218,6 +219,8 @@ export function montar(raiz, { pessoa, params }) {
         { titulo: 'Dados', icone: 'badge-check' },
         ficha([
           ['WhatsApp', botaoWhatsapp(e)],
+          ['CPF', formatarCpf(e.cpf) || 'Não informado'],
+          ['Já é cadastrado no CAE?', e.cadastradoNoCae || 'Não informado'],
           ['Vendedor', vendedor ? el('a', { href: endereco('colaboradores', 'ficha', vendedor.id) }, e.vendedorNome) : e.vendedorNome || 'Sem vendedor'],
           ['Autorizou o uso dos dados (LGPD)', e.consentimentoLgpd ? `Sim, em ${dataDoCadastro(e.dataConsentimento) || 'data não registrada'}` : 'Não'],
           ['Cadastro', dataDoCadastro(e.dataCadastro)],

@@ -156,7 +156,9 @@ Nomes exatos (as regras dependem deles):
   é `"Palestrante"`, `"Representante"` ou `"Convidado"`; telefone só com números). Só o nome é obrigatório. Marca
   antiga não tem `pessoas`: o código trata como lista vazia.
 - `eletricistas/{id}`: `nome`, `whatsapp` (só números com DDD, 10 ou 11), `vendedorId`,
-  `vendedorNome`, `consentimentoLgpd`, `dataConsentimento`, `dataCadastro` (Timestamps), `ativo`.
+  `vendedorNome`, `consentimentoLgpd`, `dataConsentimento`, `dataCadastro` (Timestamps), `ativo`, `cpf` (11 números ou
+  vazio) e `cadastradoNoCae` (`"Sim"`, `"Não"` ou vazio), desde 16/12/2026. Cadastro antigo não tem os dois últimos: o
+  código trata como vazio.
 - `outrasPessoas/{id}`: `nome`, `grupo` (`"Diretoria"`, `"Prestador de serviço"` ou `"Outro"`), `empresa` (empresa ou
   função, pode ser vazio), `ativo`, `criadoEm`. Etapa 22; regra `read: ativo()`, `write: admin()`.
 - `listas/{id}`: `nome`, `tipo`, `data` (`"AAAA-MM-DD"`), `loja` (uma das lojas, `"Todas as lojas"` ou
@@ -232,6 +234,16 @@ Tela em `js/telas/colaboradores.js` (janelas em `js/telas/colaboradores/formular
 - Eletricistas (`js/telas/eletricistas.js`, janelas em `js/telas/eletricistas/formulario.js`,
   regras em `js/lib/eletricistas.js`): busca por nome, filtro por vendedor (pelo nome gravado) e
   situação; ficha `#/eletricistas/{id}`; "Baixar lista" com colunas que voltam na importação.
+- CPF e "Já é cadastrado no CAE?" (16/12/2026, a pedido, na importação de eletricistas: "preciso que tenha lá a parte
+  de CPF, e se já é cadastrado no CAE"): campos no formulário (CPF com `mascararCpf`, opcional; seleção "Não
+  informado"/Sim/Não), na ficha, na coluna "Cadastrado no CAE" da tabela, na importação (`CAMPOS_DA_PLANILHA` com os
+  títulos do formulário de inscrição nos sinônimos; "Já é cadastrado no CAE?" vem antes de "Data de cadastro" para a
+  busca por títulos parecidos não errar) e em `CABECALHO_DA_LISTA`/`linhaDaLista` (CPF depois do WhatsApp, cadastro no
+  CAE depois do Vendedor). `validarEletricista`: CPF precisa de 11 números (`normalizarCpf`, em `js/lib/contato.js`
+  com `formatarCpf` e `mascararCpf`) e não pode ser de outro eletricista. Importação: CPF incompleto, de outro
+  eletricista ou repetido na planilha fica em branco com aviso; a resposta do CAE só vale Sim ou Não (`lerSimOuNao`,
+  em `js/lib/texto.js`, também usado na planilha da lista). O CPF não depende da autorização LGPD (a pessoa informa
+  para o certificado); o telefone continua só com a autorização.
 - WhatsApp aceito com ou sem máscara, +55 ou 0 na frente; guardado só com números; exibido como
   `(71) 99999-9999`; botão abre `https://wa.me/55...`. WhatsApp repetido em outro cadastro não
   é aceito.

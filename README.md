@@ -15,7 +15,9 @@ App interno da Elétrica Bahiana para organizar, num lugar só:
   A parte **Tempo de casa** mostra quem completa **5, 10, 15 e 20 anos** de empresa no ano escolhido.
 - **Fornecedores**: as marcas parceiras (Soprano, Legrand, Ledvance...), com os palestrantes, representantes e
   convidados de cada uma.
-- **Eletricistas do CAE**: cadastro dos eletricistas, com o vendedor de cada um.
+- **Eletricistas do CAE**: cadastro dos eletricistas, com o vendedor de cada um, o **CPF** (para o certificado) e se
+  **já é cadastrado no CAE**. A importação aceita a própria planilha de inscrição do Treinamento CAE: o CPF e o "Você
+  já é cadastrado no CAE?" entram sozinhos (o telefone só é salvo com a autorização LGPD).
 - **Outras pessoas**: a Diretoria, os prestadores de serviço e outras pessoas que não são colaboradores, mas entram
   nas listas (como na festa de final de ano).
 - **Listas**: listas de presença com check-in pelo celular nos treinamentos, eventos e ações
@@ -313,6 +315,9 @@ entre no GitHub com uma conta que tenha acesso à organização Marketing-Eletri
 
 A mais recente primeiro. Cada alteração entra aqui no mesmo envio em que vai para o site.
 
+- **16/12/2026**: em **Eletricistas do CAE**, o cadastro ganhou **CPF** e **Já é cadastrado no CAE?** (no formulário,
+  na ficha, na tabela, na importação e na planilha baixada). A importação reconhece as colunas da planilha de
+  inscrição do Treinamento CAE.
 - **16/12/2026**: nas listas de **Treinamento CAE**, a **Importar planilha** lê também **CPF**, **Telefone**, **Já é
   cadastrado no CAE?** e **Esteve no último evento?** (colunas C a F do formulário de inscrição). Elas aparecem em
   Convocados, ao tocar no nome no check-in e nas planilhas baixadas.

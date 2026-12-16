@@ -25,6 +25,28 @@ export function formatarWhatsapp(numeros) {
 
 export const linkDoWhatsapp = (numeros) => (numeros ? `https://wa.me/55${numeros}` : '')
 
+// CPF (inscrição do Treinamento CAE e cadastro do eletricista, para o certificado): só os 11 números, ou null quando
+// não tem 11; '' quando vazio. Não confere os dígitos verificadores (o formulário de inscrição também não confere).
+export function normalizarCpf(texto) {
+  const numeros = String(texto ?? '').replace(/\D/g, '')
+  if (!numeros) return ''
+  return numeros.length === 11 ? numeros : null
+}
+
+export function formatarCpf(cpf) {
+  const n = String(cpf ?? '')
+  return /^\d{11}$/.test(n) ? `${n.slice(0, 3)}.${n.slice(3, 6)}.${n.slice(6, 9)}-${n.slice(9)}` : n
+}
+
+// Máscara do CPF enquanto a pessoa digita: "12345678909" vira "123.456.789-09".
+export function mascararCpf(texto) {
+  const n = String(texto ?? '').replace(/\D/g, '').slice(0, 11)
+  if (n.length <= 3) return n
+  if (n.length <= 6) return `${n.slice(0, 3)}.${n.slice(3)}`
+  if (n.length <= 9) return `${n.slice(0, 3)}.${n.slice(3, 6)}.${n.slice(6)}`
+  return `${n.slice(0, 3)}.${n.slice(3, 6)}.${n.slice(6, 9)}-${n.slice(9)}`
+}
+
 // Máscara enquanto a pessoa digita: "71999998888" vira "(71) 99999-8888".
 export function mascararTelefone(texto) {
   const n = String(texto ?? '').replace(/\D/g, '').slice(0, 11)

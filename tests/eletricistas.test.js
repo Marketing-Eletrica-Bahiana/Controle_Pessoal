@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
-  CABECALHO_DA_LISTA, CAMPOS_DA_PLANILHA, SEM_VENDEDOR, acharVendedor, filtrarEletricistas, formatarWhatsapp, linhaDaLista,
-  linkDoWhatsapp, mascararTelefone, normalizarWhatsapp, operacoesDaImportacao, prepararImportacao, validarEletricista,
+  CABECALHO_DA_LISTA, CAMPOS_DA_PLANILHA, SEM_VENDEDOR, acharVendedor, filtrarEletricistas, formatarCpf, formatarWhatsapp, linhaDaLista,
+  linkDoWhatsapp, mascararCpf, mascararTelefone, normalizarWhatsapp, operacoesDaImportacao, prepararImportacao, validarEletricista,
   vendedoresDosEletricistas, vendedoresPossiveis,
 } from '../js/lib/eletricistas.js'
 import {
@@ -56,7 +56,20 @@ describe('eletricistas: cadastro', () => {
   it('com autorização guarda os números e o vendedor escolhido', () => {
     const r = validarEletricista({ nome: ' Novo  Nome ', whatsapp: '(71) 98888-7777', consentimento: true, vendedor: { id: 'v1', nome: 'João Carlos Silva' } }, { eletricistas })
     assert.ok(r.valido)
-    assert.deepEqual(r.dados, { nome: 'Novo Nome', whatsapp: '71988887777', vendedorId: 'v1', vendedorNome: 'João Carlos Silva', consentimentoLgpd: true })
+    assert.deepEqual(r.dados, { nome: 'Novo Nome', whatsapp: '71988887777', vendedorId: 'v1', vendedorNome: 'João Carlos Silva', consentimentoLgpd: true, cpf: '', cadastradoNoCae: '' })
+  })
+
+  it('CPF com 11 números, sem repetir, e "Já é cadastrado no CAE?"', () => {
+    const comCpf = [...eletricistas, { id: 'e4', nome: 'Fábio Com CPF', cpf: '12345678909', ativo: true }]
+    const r = validarEletricista({ nome: 'Novo', consentimento: false, cpf: '987.654.321-00', cadastradoNoCae: 'Sim' }, { eletricistas: comCpf })
+    assert.ok(r.valido)
+    assert.deepEqual([r.dados.cpf, r.dados.cadastradoNoCae], ['98765432100', 'Sim'])
+    assert.match(validarEletricista({ nome: 'Novo', cpf: '1234' }).erros.cpf, /11 números/)
+    assert.match(validarEletricista({ nome: 'Novo', cpf: '123.456.789-09' }, { eletricistas: comCpf }).erros.cpf, /Fábio Com CPF/)
+    assert.ok(validarEletricista({ nome: 'Fábio Com CPF', cpf: '12345678909' }, { eletricistas: comCpf, idAtual: 'e4' }).valido)
+    assert.equal(validarEletricista({ nome: 'Novo', cadastradoNoCae: 'Talvez' }).dados.cadastradoNoCae, '')
+    assert.equal(formatarCpf('12345678909'), '123.456.789-09')
+    assert.equal(mascararCpf('1234567'), '123.456.7')
   })
 
   it('não aceita WhatsApp de outro eletricista e avisa nome igual', () => {
@@ -118,9 +131,33 @@ describe('eletricistas: importação e lista', () => {
   })
 
   it('a lista baixada volta na importação', () => {
-    assert.deepEqual(sugerirMapeamento(CABECALHO_DA_LISTA, CAMPOS_DA_PLANILHA), { nome: 0, whatsapp: 1, vendedor: 2, lgpd: 3, dataCadastro: 5 })
-    const linha = linhaDaLista({ ...eletricistas[0], dataCadastro: new Date('2026-03-10T15:00:00Z'), dataConsentimento: null })
-    assert.deepEqual(linha, ['Carlos Eletricista', '(71) 99999-8888', 'João Carlos Silva', 'Sim', '', '10/03/2026', 'Ativo'])
+    assert.deepEqual(sugerirMapeamento(CABECALHO_DA_LISTA, CAMPOS_DA_PLANILHA), { nome: 0, whatsapp: 1, cpf: 2, vendedor: 3, cadastradoNoCae: 4, lgpd: 5, dataCadastro: 7 })
+    const linha = linhaDaLista({ ...eletricistas[0], dataCadastro: new Date('2026-03-10T15:00:00Z'), dataConsentimento: null, cpf: '12345678909', cadastradoNoCae: 'Sim' })
+    assert.deepEqual(linha, ['Carlos Eletricista', '(71) 99999-8888', '123.456.789-09', 'João Carlos Silva', 'Sim', 'Sim', '', '10/03/2026', 'Ativo'])
+    assert.equal(linhaDaLista(eletricistas[1]).length, CABECALHO_DA_LISTA.length)
+  })
+
+  it('formulário do Treinamento CAE: CPF e "Já é cadastrado no CAE?" entram no cadastro', () => {
+    const cabecalho = ['Carimbo de data/hora', 'Nome Completo', 'CPF, caso deseje o certificado', 'Telefone para contato', 'Você já é cadastrado no CAE?', 'Esteve no último evento?']
+    assert.deepEqual(sugerirMapeamento(cabecalho, CAMPOS_DA_PLANILHA), { nome: 1, whatsapp: 3, cpf: 2, vendedor: -1, cadastradoNoCae: 4, lgpd: -1, dataCadastro: -1 })
+    const comCpf = [...eletricistas, { id: 'e4', nome: 'Fábio Com CPF', cpf: '12345678909', ativo: true }]
+    const linhas = [
+      { linha: 2, valores: { nome: 'Novo CAE', whatsapp: '', cpf: '987.654.321-00', cadastradoNoCae: 'Não', vendedor: '', lgpd: '', dataCadastro: '' } },
+      { linha: 3, valores: { nome: 'Carlos Eletricista', whatsapp: '', cpf: '111.222.333-44', cadastradoNoCae: 'SIM', vendedor: '', lgpd: '', dataCadastro: '' } },
+      { linha: 4, valores: { nome: 'CPF De Outro', whatsapp: '', cpf: '12345678909', cadastradoNoCae: 'talvez', vendedor: '', lgpd: '', dataCadastro: '' } },
+      { linha: 5, valores: { nome: 'CPF Curto', whatsapp: '', cpf: '123', cadastradoNoCae: '', vendedor: '', lgpd: '', dataCadastro: '' } },
+    ]
+    const previa = prepararImportacao({ registros: linhas, eletricistas: comCpf, colaboradores })
+    assert.deepEqual([previa.itens[0].dados.cpf, previa.itens[0].dados.cadastradoNoCae], ['98765432100', 'Não'])
+    assert.ok(!('cpf' in previa.itens[2].dados))
+    assert.equal(previa.itens[2].avisos.length, 2)
+    assert.match(previa.itens[3].avisos[0], /11 números/)
+    let n = 0
+    const ops = operacoesDaImportacao(previa, { novoId: () => `n${++n}`, agora: () => 'AGORA' })
+    const novo = ops.find((o) => o.dados.nome === 'Novo CAE')
+    assert.deepEqual([novo.dados.cpf, novo.dados.cadastradoNoCae], ['98765432100', 'Não'])
+    assert.deepEqual(ops.find((o) => o.caminho === 'eletricistas/e1').dados, { cpf: '11122233344', cadastradoNoCae: 'Sim' })
+    assert.deepEqual([ops.find((o) => o.dados.nome === 'CPF Curto').dados.cpf, ops.find((o) => o.dados.nome === 'CPF Curto').dados.cadastradoNoCae], ['', ''])
   })
 })
 

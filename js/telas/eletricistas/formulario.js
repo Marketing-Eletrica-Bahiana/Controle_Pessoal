@@ -2,14 +2,14 @@
 import { cadastrarEletricista, editarEletricista, importarEletricistas } from '../../dados/eletricistas.js'
 import { ehSetorComercial } from '../../lib/colaboradores.js'
 import {
-  CAMPOS_DA_PLANILHA, TEXTO_LGPD, formatarWhatsapp, mascararTelefone, prepararImportacao, validarEletricista,
-  vendedoresPossiveis,
+  CAMPOS_DA_PLANILHA, RESPOSTAS_DO_CADASTRO_NO_CAE, TEXTO_LGPD, formatarCpf, formatarWhatsapp, mascararCpf, mascararTelefone,
+  prepararImportacao, validarEletricista, vendedoresPossiveis,
 } from '../../lib/eletricistas.js'
 import { formatarData } from '../../lib/datas.js'
 import { mensagemDeErro } from '../../lib/erros.js'
 import {
   abrirJanela, aviso, avisar, avisarErro, botao, caixaDeMarcar, campo, comOcupado, confirmar, entradaComMascara, entradaTexto,
-  etiqueta, mostrarErros,
+  etiqueta, mostrarErros, selecao,
 } from '../../ui/componentes.js'
 import { el } from '../../ui/dom.js'
 import { campoEscolherPessoa } from '../../ui/escolherPessoa.js'
@@ -49,6 +49,17 @@ export function abrirFormularioEletricista({ eletricista = null, dados, aoSalvar
     }),
   }
   campos.whatsapp.no.append(ajudaWhats)
+  // CPF (para o certificado) e "Já é cadastrado no CAE?" (16/12/2026), como no formulário de inscrição do treinamento.
+  campos.cpf = campo({
+    rotulo: 'CPF',
+    opcional: true,
+    entrada: entradaComMascara(mascararCpf, { value: formatarCpf(eletricista?.cpf), placeholder: '000.000.000-00', maxlength: 14 }),
+  })
+  campos.cadastradoNoCae = campo({
+    rotulo: 'Já é cadastrado no CAE?',
+    opcional: true,
+    entrada: selecao([{ valor: '', rotulo: 'Não informado' }, ...RESPOSTAS_DO_CADASTRO_NO_CAE], eletricista?.cadastradoNoCae ?? ''),
+  })
   const vendedor = campoEscolherPessoa({
     rotulo: 'Vendedor',
     ajuda: 'Os vendedores do setor comercial aparecem primeiro, mas dá para escolher qualquer colaborador.',
@@ -79,6 +90,7 @@ export function abrirFormularioEletricista({ eletricista = null, dados, aoSalvar
     campos.nome.no,
     el('div', { class: 'opcao--destaque' }, consentimento.no),
     campos.whatsapp.no,
+    el('div', { class: 'formulario__linha' }, campos.cpf.no, campos.cadastradoNoCae.no),
     vendedor.no,
     caixaDeErro,
     el('div', { class: 'janela-modal__acoes' }, botao({ texto: 'Cancelar', aoClicar: () => janela.fechar() }), salvar),
@@ -89,7 +101,14 @@ export function abrirFormularioEletricista({ eletricista = null, dados, aoSalvar
     caixaDeErro.replaceChildren()
     const marcada = consentimento.entrada.checked
     const { erros, dados: limpos, valido, homonimo } = validarEletricista(
-      { nome: campos.nome.entrada.value, whatsapp: marcada ? campos.whatsapp.entrada.value : '', consentimento: marcada, vendedor: vendedor.valor() },
+      {
+        nome: campos.nome.entrada.value,
+        whatsapp: marcada ? campos.whatsapp.entrada.value : '',
+        consentimento: marcada,
+        vendedor: vendedor.valor(),
+        cpf: campos.cpf.entrada.value,
+        cadastradoNoCae: campos.cadastradoNoCae.entrada.value,
+      },
       { eletricistas: dados().eletricistas, idAtual: eletricista?.id },
     )
     if (vendedor.textoSolto()) {
@@ -134,7 +153,7 @@ export function abrirFormularioEletricista({ eletricista = null, dados, aoSalvar
 export function abrirImportacaoEletricistas({ dados }) {
   abrirImportador({
     titulo: 'Importar eletricistas',
-    ajuda: 'Precisa ter pelo menos a coluna com o nome. O WhatsApp só é salvo para quem autorizou o uso dos dados (LGPD). O vendedor é procurado pelo nome entre os colaboradores.',
+    ajuda: 'Precisa ter pelo menos a coluna com o nome. O WhatsApp só é salvo para quem autorizou o uso dos dados (LGPD). O vendedor é procurado pelo nome entre os colaboradores. A planilha de inscrição do Treinamento CAE também serve: o CPF e o "Já é cadastrado no CAE?" entram no cadastro.',
     campos: CAMPOS_DA_PLANILHA,
     opcoes: [
       { chave: 'atualizar', rotulo: 'Atualizar quem já existe com os dados da planilha', ajuda: 'Só mudam os campos preenchidos na planilha.', padrao: true },
@@ -151,6 +170,8 @@ export function abrirImportacaoEletricistas({ dados }) {
     },
     colunas: [
       { rotulo: 'WhatsApp', celula: (i) => formatarWhatsapp(i.dados?.whatsapp) },
+      { rotulo: 'CPF', celula: (i) => formatarCpf(i.dados?.cpf) },
+      { rotulo: 'Cadastrado no CAE', celula: (i) => i.dados?.cadastradoNoCae ?? '' },
       { rotulo: 'Vendedor', celula: (i) => i.dados?.vendedorNome ?? '' },
       {
         rotulo: 'LGPD',

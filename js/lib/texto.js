@@ -44,6 +44,18 @@ export const textoPorcentagem = (parte, total) => {
   return p === null ? 'Sem convocados' : `${p}%`
 }
 
+// Resposta de Sim ou Não vinda de planilha: "Sim" ou "Não" quando é clara; senão, o texto como veio (até 60 letras);
+// vazio, ''.
+const RESPOSTAS_SIM = ['sim', 's', 'yes', 'x', '1', 'true']
+const RESPOSTAS_NAO = ['nao', 'n', 'no', '0', 'false']
+export function lerSimOuNao(valor) {
+  const t = normalizar(valor)
+  if (!t) return ''
+  if (RESPOSTAS_SIM.includes(t)) return 'Sim'
+  if (RESPOSTAS_NAO.includes(t)) return 'Não'
+  return limparEspacos(valor).slice(0, 60)
+}
+
 // Nome de arquivo sem os caracteres que o Windows não aceita.
 export const nomeDeArquivo = (texto) =>
   limparEspacos(String(texto ?? '').replace(/[\\/:*?"<>|]+/g, ' ')).replace(/[. ]+$/, '') || 'arquivo'
