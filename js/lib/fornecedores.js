@@ -3,8 +3,11 @@ import { compararTexto, combinaBusca, limparEspacos, normalizar, padronizarNome 
 import { FORMATO_EMAIL, mascararTelefone, normalizarEmail, normalizarWhatsapp } from './contato.js'
 
 // Pessoas que a marca manda para treinamentos e eventos, guardadas no próprio documento da marca
-// (campo "pessoas": lista de { id, nome, funcao, telefone, email }). A ordem aqui é a da tela.
-export const FUNCOES_DO_FORNECEDOR = ['Palestrante', 'Representante', 'Convidado']
+// (campo "pessoas": lista de { id, nome, funcao, telefone, email }). A ordem aqui é a da tela. "Consultor Técnico"
+// entrou em 16/12/2026, junto de Palestrante (quem vem dar o treinamento).
+export const FUNCOES_DO_FORNECEDOR = ['Palestrante', 'Consultor Técnico', 'Representante', 'Convidado']
+// "Escolha Palestrante, Consultor Técnico, Representante ou Convidado."
+export const ESCOLHA_A_FUNCAO = `Escolha ${FUNCOES_DO_FORNECEDOR.slice(0, -1).join(', ')} ou ${FUNCOES_DO_FORNECEDOR.at(-1)}.`
 
 // entrada: { nome, contatoNome, contatoEmail, contatoTelefone }. Só o nome é obrigatório.
 export function validarFornecedor(entrada, { fornecedores = [], idAtual = null } = {}) {
@@ -55,7 +58,7 @@ export function validarPessoaDoFornecedor(entrada, { pessoas = [], idAtual = nul
   if (!nome) erros.nome = 'Informe o nome.'
   else if (nome.length > 120) erros.nome = 'Use até 120 letras.'
   else if (pessoas.some((p) => p.id !== idAtual && normalizar(p.nome) === normalizar(nome))) erros.nome = 'Essa pessoa já está cadastrada nesta marca.'
-  if (!FUNCOES_DO_FORNECEDOR.includes(funcao)) erros.funcao = 'Escolha Palestrante, Representante ou Convidado.'
+  if (!FUNCOES_DO_FORNECEDOR.includes(funcao)) erros.funcao = ESCOLHA_A_FUNCAO
   if (telefone === null) erros.telefone = 'Use o número com DDD, por exemplo (71) 99999-9999.'
   if (email && !FORMATO_EMAIL.test(email)) erros.email = 'Esse e-mail não parece válido.'
 

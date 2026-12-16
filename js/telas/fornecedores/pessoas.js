@@ -21,7 +21,7 @@ export function blocoDePessoas(f, { admin, fornecedor }) {
     {
       titulo: 'Pessoas da marca',
       icone: 'users',
-      descricao: 'Palestrantes, representantes e convidados que a marca envia para os treinamentos e eventos.',
+      descricao: 'Palestrantes, consultores técnicos, representantes e convidados que a marca envia para os treinamentos e eventos.',
       acoes: [admin && botao({ texto: 'Adicionar pessoa', icone: 'user-plus', variante: 'principal', aoClicar: adicionar })],
     },
     pessoas.length

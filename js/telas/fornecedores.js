@@ -149,7 +149,7 @@ export function montar(raiz, { pessoa, params }) {
       campos.nome.no,
       campos.contatoNome.no,
       el('div', { class: 'formulario__linha' }, campos.contatoEmail.no, campos.contatoTelefone.no),
-      el('p', { class: 'campo__ajuda' }, 'Palestrantes, representantes e convidados da marca são cadastrados na ficha dela, em "Pessoas da marca".'),
+      el('p', { class: 'campo__ajuda' }, 'Palestrantes, consultores técnicos, representantes e convidados da marca são cadastrados na ficha dela, em "Pessoas da marca".'),
       caixaDeErro,
       el('div', { class: 'janela-modal__acoes' }, botao({ texto: 'Cancelar', aoClicar: () => janela.fechar() }), salvar),
     )

@@ -5,7 +5,7 @@ import { salvarPessoaDoFornecedor } from '../../dados/fornecedores.js'
 import { adicionarConvocados } from '../../dados/listas.js'
 import { mensagemDeErro } from '../../lib/erros.js'
 import { vendedoresDosEletricistas } from '../../lib/eletricistas.js'
-import { FUNCOES_DO_FORNECEDOR, pessoasDoFornecedor } from '../../lib/fornecedores.js'
+import { ESCOLHA_A_FUNCAO, FUNCOES_DO_FORNECEDOR, pessoasDoFornecedor } from '../../lib/fornecedores.js'
 import {
   PAIS_E_MAES, TIPOS_DE_PESSOA, TODAS_AS_LOJAS, colaboradoresDoGrupo, ehConvocado, ehTreinamentoCae, fornecedorJaNaLista, idDaPresenca,
   pessoasNaLista, presencaDeColaborador,
@@ -13,7 +13,7 @@ import {
 } from '../../lib/listas.js'
 import { GRUPOS_DE_OUTRAS_PESSOAS } from '../../lib/outrasPessoas.js'
 import { pode } from '../../lib/papeis.js'
-import { combinaBusca, compararTexto, limparEspacos, normalizar, plural } from '../../lib/texto.js'
+import { combinaBusca, compararTexto, limparEspacos, normalizar, padronizarNome, plural } from '../../lib/texto.js'
 import {
   abrirJanela, aviso, avisar, avisarErro, botao, botaoIcone, caixaDeMarcar, campo, campoBusca, comOcupado,
   entradaTexto, etiqueta, listaComLimite, selecao, tabela,
@@ -541,9 +541,10 @@ function abrirFornecedor(ctx) {
     if (!fornecedor) return marca.mostrarErro('Escolha a marca.')
     if (!texto) return pessoa.mostrarErro('Informe o nome.')
     if (texto.length > 120) return pessoa.mostrarErro('Use até 120 letras.')
-    if (!FUNCOES_DO_FORNECEDOR.includes(funcaoEscolhida)) return funcao.mostrarErro('Escolha Palestrante, Representante ou Convidado.')
+    if (!FUNCOES_DO_FORNECEDOR.includes(funcaoEscolhida)) return funcao.mostrarErro(ESCOLHA_A_FUNCAO)
     const daFicha = cadastrada(texto)
-    const nome = daFicha?.nome ?? texto
+    // Nome novo entra no padrão "Ubirajara Martins Costa" (na lista e na ficha da marca).
+    const nome = daFicha?.nome ?? padronizarNome(texto)
     if (fornecedorJaNaLista(ctx.presencas(), fornecedor.id, nome)) return pessoa.mostrarErro(`${nome} já está nesta lista pela ${fornecedor.nome}.`)
     const guardarNaFicha = !daFicha && guardar.entrada.checked
     await comOcupado(salvar, async () => {

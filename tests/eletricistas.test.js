@@ -187,7 +187,9 @@ describe('fornecedores: pessoas da marca', () => {
   ]
 
   it('mostra palestrantes, representantes e convidados, cada grupo por nome; marca antiga não tem ninguém', () => {
-    assert.deepEqual(FUNCOES_DO_FORNECEDOR, ['Palestrante', 'Representante', 'Convidado'])
+    assert.deepEqual(FUNCOES_DO_FORNECEDOR, ['Palestrante', 'Consultor Técnico', 'Representante', 'Convidado'])
+    assert.ok(validarPessoaDoFornecedor({ nome: 'Chrision Carlos', funcao: 'Consultor Técnico' }).valido)
+    assert.deepEqual(pessoasDoFornecedor({ pessoas: [{ id: 'c', nome: 'Caio', funcao: 'Convidado' }, { id: 't', nome: 'Téo', funcao: 'Consultor Técnico' }] }).map((p) => p.id), ['t', 'c'])
     assert.deepEqual(pessoasDoFornecedor({ pessoas }).map((p) => p.id), ['p4', 'p3', 'p1', 'p2'])
     assert.deepEqual(pessoasDoFornecedor({ nome: 'Antiga' }), [])
     assert.deepEqual(pessoasDoFornecedor(null), [])
@@ -201,7 +203,7 @@ describe('fornecedores: pessoas da marca', () => {
     assert.deepEqual(sem.dados, { nome: 'X', funcao: 'Convidado', telefone: '', email: '' })
     const ruim = validarPessoaDoFornecedor({ nome: 'rita representante', funcao: 'Gerente', telefone: '9999', email: 'sem-arroba' }, { pessoas })
     assert.equal(ruim.erros.nome, 'Essa pessoa já está cadastrada nesta marca.')
-    assert.match(ruim.erros.funcao, /Palestrante, Representante ou Convidado/)
+    assert.equal(ruim.erros.funcao, 'Escolha Palestrante, Consultor Técnico, Representante ou Convidado.')
     assert.match(ruim.erros.telefone, /DDD/)
     assert.match(ruim.erros.email, /não parece válido/)
     assert.ok(validarPessoaDoFornecedor({ nome: 'Rita Representante', funcao: 'Palestrante' }, { pessoas, idAtual: 'p1' }).valido)

@@ -128,8 +128,9 @@ mudar). Depois dá para ajustar pessoa por pessoa no botão Sorteio.
 ## Pessoas das marcas
 
 Na ficha de cada marca (aba **Fornecedores**, clique na marca), a parte **Pessoas da marca** guarda os
-palestrantes, representantes e convidados que ela costuma enviar. Clique em **Adicionar pessoa**, preencha o nome,
-escolha a função (Palestrante, Representante ou Convidado) e, se quiser, o telefone e o e-mail. O lápis edita e a
+palestrantes, consultores técnicos, representantes e convidados que ela costuma enviar. Clique em **Adicionar
+pessoa**, preencha o nome, escolha a função (Palestrante, Consultor Técnico, Representante ou Convidado) e, se quiser,
+o telefone e o e-mail. O lápis edita e a
 lixeira tira a pessoa da marca (as listas já feitas continuam com o nome).
 
 Ao montar uma lista de presença, em **Convocados > Adicionar pessoa de fornecedor**, escolha a marca e comece a
@@ -326,6 +327,9 @@ entre no GitHub com uma conta que tenha acesso à organização Marketing-Eletri
 
 A mais recente primeiro. Cada alteração entra aqui no mesmo envio em que vai para o site.
 
+- **16/12/2026**: nova função de pessoa de fornecedor, **Consultor Técnico** (junto de Palestrante, para quem vem dar
+  o treinamento). Também: o nome digitado em **Adicionar pessoa de fornecedor** agora entra no padrão de nomes na
+  ficha da marca.
 - **16/12/2026**: **nomes no mesmo padrão** ("Ubirajara Martins Costa", nunca "PATRICIA MÔNICA HONORATO DE SOUZA"):
   quem é cadastrado ou importado já entra assim, e em **Usuários > Padronizar nomes** a Administração corrige de uma
   vez os nomes que já estavam gravados (cadastros, pessoas das marcas e nomes nas listas).

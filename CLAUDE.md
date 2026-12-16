@@ -153,7 +153,9 @@ Nomes exatos (as regras dependem deles):
   para a importação nunca duplicar setor.
 - `fornecedores/{id}`: `nome` (marca), `contatoNome`, `contatoEmail`, `contatoTelefone`
   (`"(71) 3333-4444"`), `ativo`, `criadoEm`, `pessoas` (lista de `{ id, nome, funcao, telefone, email }`; `funcao`
-  é `"Palestrante"`, `"Representante"` ou `"Convidado"`; telefone só com números). Só o nome é obrigatório. Marca
+  é `"Palestrante"`, `"Consultor Técnico"` (desde 16/12/2026, a pedido: "na questão dos que vem para dar o treinamento,
+  preciso que adicione Consultor Técnico"), `"Representante"` ou `"Convidado"`, na ordem de `FUNCOES_DO_FORNECEDOR`;
+  a mensagem de erro sai de `ESCOLHA_A_FUNCAO`; telefone só com números). Só o nome é obrigatório. Marca
   antiga não tem `pessoas`: o código trata como lista vazia.
 - `eletricistas/{id}`: `nome`, `whatsapp` (só números com DDD, 10 ou 11), `vendedorId`,
   `vendedorNome`, `dataCadastro` (Timestamp), `ativo`, `cpf` (11 números ou vazio) e `cadastradoNoCae` (`"Sim"`,
@@ -610,8 +612,9 @@ filtro troca o tipo); a observação é a dos controles de aniversariantes (as o
   apóstrofo; acentos ficam. Siglas viram palavra comum ("CAE" vira "Cae"), então só vale para nome de pessoa.
 - Usado onde o nome de pessoa entra: `validarColaborador`, importação de colaboradores e de desligados,
   `validarEletricista` e importação de eletricistas, `validarOutraPessoa` e importação de Outras pessoas,
-  `validarPessoaDoFornecedor` e o `contatoNome` da marca, `presencaDeFornecedor`, `presencaDeConvidado` e o nome lido
-  na planilha da lista (`prepararPlanilhaDaLista`). Nome de marca, de lista e de usuário não mudam.
+  `validarPessoaDoFornecedor` e o `contatoNome` da marca, `presencaDeFornecedor`, `presencaDeConvidado`, o nome lido
+  na planilha da lista (`prepararPlanilhaDaLista`) e o nome novo de "Adicionar pessoa de fornecedor" em Convocados
+  (que vai também para a ficha da marca). Nome de marca, de lista e de usuário não mudam.
 - Nomes antigos: bloco "Padronizar nomes" no fim da tela de Usuários (só admin; `js/telas/padronizarNomes.js`).
   "Conferir nomes" lê tudo (`lerNomesParaPadronizar`: colaboradores, eletricistas, outrasPessoas, fornecedores e as
   presenças de todas as listas por `lerGrupo('presencas')`) e `mudancasDeNomes` (`js/lib/padronizarNomes.js`, com

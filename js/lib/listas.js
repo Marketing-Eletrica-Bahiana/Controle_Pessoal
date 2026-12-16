@@ -240,7 +240,7 @@ export const presencaDeOutraPessoa = (o, convocado = true) => ({
   convocado,
 })
 
-// Pessoa de fornecedor: detalhe "Marca · Função" (Palestrante, Representante ou Convidado). Presenças antigas só
+// Pessoa de fornecedor: detalhe "Marca · Função" (FUNCOES_DO_FORNECEDOR em js/lib/fornecedores.js). Presenças antigas só
 // têm a marca no detalhe.
 export const presencaDeFornecedor = (nome, fornecedor, funcao = '') => ({
   ...base,
