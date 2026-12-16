@@ -302,7 +302,9 @@ Tela em `js/telas/listas.js` (visão geral e página da lista) com as partes em 
   nas telas), `valorDoCae` (CPF e telefone com máscara), `temDadosDoCae`; `dadosDoCae` (`js/telas/listas/cae.js`)
   mostra em Convocados (coluna "Inscrição no CAE") e na janela do nome no check-in. Planilhas: a tela pede
   `{ sorteio: true, cae: ehTreinamentoCae(l) }`; as colunas do CAE vêm antes de "Participa do sorteio". O telefone
-  fica só na presença (não vai para o WhatsApp do cadastro do eletricista, que exige a autorização LGPD).
+  fica só na presença (não vai para o WhatsApp do cadastro do eletricista, que exige a autorização LGPD). Perguntado
+  em 16/12/2026, a pessoa decidiu que, no Treinamento CAE, quem não é achado continua indo para Outras pessoas (não
+  vira eletricista novo).
 - Admin cria, edita, encerra, reabre e exclui (apaga as presenças junto, com confirmação). Nova
   lista abre direto em Convocados.
 - Convocados (admin): colaboradores um a um, setor inteiro ou loja inteira (só ativos e quem ainda
