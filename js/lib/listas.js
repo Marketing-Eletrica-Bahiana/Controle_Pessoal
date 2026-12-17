@@ -111,6 +111,20 @@ export function filtrarListas(listas, { busca = '', tipo = '', situacao = '', an
 
 export const anosDasListas = (listas) => [...new Set(listas.map((l) => String(l.data ?? '').slice(0, 4)).filter(Boolean))].sort().reverse()
 
+// Listas separadas por ano (pedido de 17/12/2026: "senão vai ficar as listas de 2027 juntas da de 2026"): [{ ano,
+// listas }], o ano mais novo primeiro, cada grupo na ordem que veio. Lista sem data vai para "Sem data", no fim.
+export function listasPorAno(listas) {
+  const grupos = new Map()
+  for (const l of listas) {
+    const ano = /^\d{4}/.test(String(l.data ?? '')) ? String(l.data).slice(0, 4) : 'Sem data'
+    if (!grupos.has(ano)) grupos.set(ano, [])
+    grupos.get(ano).push(l)
+  }
+  return [...grupos.entries()]
+    .sort(([a], [b]) => (a === 'Sem data' ? 1 : b === 'Sem data' ? -1 : b.localeCompare(a)))
+    .map(([ano, doAno]) => ({ ano, listas: doAno }))
+}
+
 export const ondeE = (lista) =>
   lista.loja === OUTRO_LOCAL ? lista.local || OUTRO_LOCAL : [lista.loja, lista.local].filter(Boolean).join(' · ')
 

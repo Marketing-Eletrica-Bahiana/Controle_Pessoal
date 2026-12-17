@@ -834,6 +834,32 @@ a {
   gap: 16px;
 }
 
+/* Aba Listas: um bloco por ano, com o ano em destaque e a quantidade de listas. */
+.grupo-do-ano {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.grupo-do-ano + .grupo-do-ano {
+  margin-top: 24px;
+}
+
+.grupo-do-ano__titulo {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--medio-20);
+  font-size: 1.75rem;
+}
+
+.grupo-do-ano__total {
+  color: var(--texto-suave);
+  font-size: 0.9375rem;
+  font-weight: 400;
+}
+
 .ficha {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
@@ -2009,17 +2035,17 @@ a.tabela__nome:hover {
   border-top-color: var(--marinho);
 }
 
-.cartao-lista h2 {
+.cartao-lista h3 {
   font-family: var(--fonte-destaque);
   font-size: 1.25rem;
 }
 
-.cartao-lista h2 a {
+.cartao-lista h3 a {
   color: var(--marinho);
   text-decoration: none;
 }
 
-.cartao-lista h2 a:hover {
+.cartao-lista h3 a:hover {
   text-decoration: underline;
 }
 

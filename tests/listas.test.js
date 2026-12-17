@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
   CABECALHO_COMPLETA, CABECALHO_PRESENTES, CABECALHO_SORTEIO, cabecalhoCompleta, cabecalhoPresentes, linhasDoSorteio, participaDoSorteio,
-  rotuloDoSorteio, podeEntrarNoSorteio, ehConvocado, ehTreinamentoCae, formatarCpf, temDadosDoCae, LOCAIS, PAIS_E_MAES, TODAS_AS_LOJAS, colaboradoresDoGrupo, contarPresencas, ehAcaoDeEndomarketing,
+  rotuloDoSorteio, podeEntrarNoSorteio, ehConvocado, ehTreinamentoCae, formatarCpf, temDadosDoCae, listasPorAno, LOCAIS, PAIS_E_MAES, TODAS_AS_LOJAS, colaboradoresDoGrupo, contarPresencas, ehAcaoDeEndomarketing,
   ehDaLoja, ehDoTipo, SITUACOES_DO_CHECKIN, contaComoFalta, limparObservacao, mudancaDeSituacao, situacaoDaPresenca, situacaoNoCheckin, ehListaDeAniversario, filtrarListas, fornecedorJaNaLista, funcaoDaPresenca,
   historicoDaPessoa, idDaPresenca, linhasCompleta, linhasPresentes, listasDaMarca, marcaDaPresenca, nomeComFuncao, nomeDoArquivoDaLista, ondeE,
   pessoasNaLista, presencaDeColaborador,
@@ -65,6 +65,13 @@ describe('listas: cadastro e filtros', () => {
     assert.deepEqual(filtrarListas(listas, { situacao: 'encerrada', ano: '2026' }).map((l) => l.id), ['l1'])
     assert.deepEqual(filtrarListas(listas, { tipo: 'Treinamento CAE' }).map((l) => l.id), ['l2'])
     assert.deepEqual(filtrarListas(listas, { busca: 'legrand' }).map((l) => l.id), ['l1'])
+    // Separadas por ano, o mais novo primeiro; sem data vai para o fim.
+    const comNovoAno = [{ id: 'n1', nome: 'Festa', data: '2027-01-10' }, ...filtrarListas(listas), { id: 'x', nome: 'Sem data', data: '' }]
+    assert.deepEqual(
+      listasPorAno(comNovoAno).map((g) => [g.ano, g.listas.map((l) => l.id)]),
+      [['2027', ['n1']], ['2026', ['l2', 'l1']], ['2025', ['l3']], ['Sem data', ['x']]],
+    )
+    assert.deepEqual(listasPorAno([]), [])
     // Os controles de aniversariantes também são ações de endomarketing.
     const comAcoes = [...listas, { id: 'a1', nome: 'Café', tipo: 'Ação de Endomarketing', data: '2026-11-20' }, { id: 'aniv', nome: 'Aniversariantes', tipo: 'Aniversariantes do mês', data: '2026-11-01' }]
     assert.deepEqual(filtrarListas(comAcoes, { tipo: 'Ação de Endomarketing' }).map((l) => l.id), ['a1', 'aniv'])

@@ -270,6 +270,10 @@ Tela em `js/telas/listas.js` (visão geral e página da lista) com as partes em 
 
 - Endereços: `#/listas`, `#/listas/{id}` (abre no check-in se aberta, no resumo se encerrada),
   `#/listas/{id}/checkin`, `/convocados` e `/resumo`.
+- Visão geral separada por ano (17/12/2026, a pedido: "separe por ano, senão vai ficar as listas de 2027 juntas da de
+  2026"): `listasPorAno` (`js/lib/listas.js`, com teste) agrupa o resultado de `filtrarListas`, o ano mais novo
+  primeiro e "Sem data" no fim; cada ano é uma `section.grupo-do-ano` com o título (ano e quantidade) e a sua
+  `.grade-cartoes`. O título do cartão passou a `h3` (o do ano é o `h2`). O filtro "Ano" continua igual.
 - Tipos: Treinamento CAE, Treinamento Comercial, Evento, Ação de Endomarketing, Outro (os dois de
   aniversário entram na Etapa 5). "Outro local" pede o local.
 - Loja da lista (`LOCAIS` em `js/lib/listas.js`): as três lojas, "Todas as lojas" (`TODAS_AS_LOJAS`, Etapa 15, a pedido,

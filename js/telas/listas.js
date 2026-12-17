@@ -7,7 +7,7 @@ import { formatarData } from '../lib/datas.js'
 import { mensagemDeErro } from '../lib/erros.js'
 import {
   CABECALHO_SORTEIO, TODOS_OS_TIPOS, anosDasListas, cabecalhoCompleta, cabecalhoPresentes, ehListaDeAniversario, ehTreinamentoCae, filtrarListas,
-  linhasCompleta, linhasDoSorteio, linhasPresentes, nomeDoArquivoDaLista, ondeE, quandoE,
+  linhasCompleta, linhasDoSorteio, linhasPresentes, listasPorAno, nomeDoArquivoDaLista, ondeE, quandoE,
 } from '../lib/listas.js'
 import { pode } from '../lib/papeis.js'
 import { endereco } from '../lib/rotas.js'
@@ -105,10 +105,20 @@ function montarVisaoGeral(raiz, { pessoa }) {
     }
     const lista = filtrarListas(dados.listas, filtros)
     const marcas = new Map(dados.fornecedores.map((f) => [f.id, f.nome]))
+    // Um bloco por ano, o mais novo primeiro, para as listas de um ano não se misturarem com as de outro.
     trocar(
       resultado,
       el('p', { class: 'texto-suave' }, plural(lista.length, 'lista', 'listas')),
-      lista.length ? el('div', { class: 'grade-cartoes' }, lista.map((l) => cartaoDaLista(l, marcas))) : aviso('Nenhuma lista com esses filtros.'),
+      lista.length
+        ? listasPorAno(lista).map(({ ano, listas }) =>
+            el(
+              'section',
+              { class: 'grupo-do-ano', 'aria-label': `Listas de ${ano}` },
+              el('h2', { class: 'grupo-do-ano__titulo' }, ano, el('span', { class: 'grupo-do-ano__total' }, plural(listas.length, 'lista', 'listas'))),
+              el('div', { class: 'grade-cartoes' }, listas.map((l) => cartaoDaLista(l, marcas))),
+            ),
+          )
+        : aviso('Nenhuma lista com esses filtros.'),
     )
   }
 
@@ -128,7 +138,7 @@ export function cartaoDaLista(l, marcas = new Map()) {
     'article',
     { class: ['cartao', 'cartao-lista', l.status === 'encerrada' && 'cartao-lista--encerrada'] },
     el('div', { class: 'cartao-lista__etiquetas' }, etiqueta(l.tipo), etiquetaDeSituacao(l)),
-    el('h2', {}, el('a', { href: endereco('listas', l.id) }, l.nome)),
+    el('h3', {}, el('a', { href: endereco('listas', l.id) }, l.nome)),
     el(
       'ul',
       { class: 'contato' },

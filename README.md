@@ -327,6 +327,8 @@ entre no GitHub com uma conta que tenha acesso à organização Marketing-Eletri
 
 A mais recente primeiro. Cada alteração entra aqui no mesmo envio em que vai para o site.
 
+- **17/12/2026**: a aba **Listas** separa as listas **por ano** (o mais novo primeiro), com o ano e a quantidade de
+  listas em cima de cada grupo. O filtro "Ano" continua funcionando.
 - **16/12/2026**: nova função de pessoa de fornecedor, **Consultor Técnico** (junto de Palestrante, para quem vem dar
   o treinamento). Também: o nome digitado em **Adicionar pessoa de fornecedor** agora entra no padrão de nomes na
   ficha da marca.
