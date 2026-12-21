@@ -19,7 +19,7 @@ import {
 } from '../ui/componentes.js'
 import { el, trocar } from '../ui/dom.js'
 import { baixarPlanilha } from '../ui/planilha.js'
-import { contatosDoColaborador, emailDoColaborador, telefoneDoColaborador } from './colaboradores/contatos.js'
+import { contatosDoColaborador, emailDoColaborador, emailInstitucionalDoColaborador, telefoneDoColaborador } from './colaboradores/contatos.js'
 import {
   abrirDesligamento, abrirFormularioColaborador, abrirImportacaoColaboradores, abrirImportacaoDesligados, abrirResponsaveis,
 } from './colaboradores/formularios.js'
@@ -29,7 +29,9 @@ import { montarParticipacao } from './colaboradores/participacao.js'
 import { historicoDaPessoa } from './listas/historico.js'
 
 // Filtros ficam guardados enquanto a pessoa navega (ex.: abre uma ficha e volta).
-const filtros = { busca: '', setor: '', loja: '', lideranca: '', situacao: 'ativos' }
+const filtros = { busca: '', setor: '', loja: '', lideranca: '', situacao: 'ativos', emailInstitucional: '' }
+// Nome do arquivo baixado diz o filtro de e-mail institucional.
+const TITULO_DO_FILTRO_DE_EMAIL = { tem: 'com e-mail institucional', nao: 'sem e-mail institucional' }
 const filtrosDePais = { busca: '', tipo: '', setor: '', loja: '' }
 const filtrosDeDesligados = { busca: '' }
 
@@ -150,6 +152,17 @@ export function montar(raiz, { pessoa, params }) {
         valor: filtros.situacao,
         aoMudar: mudar('situacao'),
       }),
+      // Quem tem e quem não tem e-mail institucional (21/12/2026).
+      filtroSelecao({
+        rotulo: 'E-mail institucional',
+        opcoes: [
+          { valor: '', rotulo: 'Todos' },
+          { valor: 'tem', rotulo: 'Tem' },
+          { valor: 'nao', rotulo: 'Não tem' },
+        ],
+        valor: filtros.emailInstitucional,
+        aoMudar: mudar('emailInstitucional'),
+      }),
     )
     if (!colaboradores.length) {
       return trocar(
@@ -173,7 +186,7 @@ export function montar(raiz, { pessoa, params }) {
         'div',
         { class: 'pagina__barra' },
         el('p', { class: 'texto-suave' }, plural(lista.length, 'colaborador', 'colaboradores')),
-        botaoBaixar(lista, ['Colaboradores', nomeDoSetor, filtros.loja].filter(Boolean).join(' ')),
+        botaoBaixar(lista, ['Colaboradores', nomeDoSetor, filtros.loja, TITULO_DO_FILTRO_DE_EMAIL[filtros.emailInstitucional]].filter(Boolean).join(' ')),
       ),
       lista.length ? tabelaDePessoas(lista) : aviso('Ninguém encontrado com esses filtros.'),
     )
@@ -543,6 +556,7 @@ export function montar(raiz, { pessoa, params }) {
           ['Admissão', c.admissao ? `${formatarData(c.admissao)}${anos !== null && anos >= 1 ? ` (${plural(anos, 'ano', 'anos')} de casa)` : ''}` : ''],
           ['Telefone', telefoneDoColaborador(c)],
           ['E-mail', emailDoColaborador(c)],
+          ['E-mail institucional', emailInstitucionalDoColaborador(c)],
           ['Pai ou mãe', c.paiOuMae || 'Não'],
           c.ativo === false && ['Desligamento', formatarData(c.desligamento)],
         ]),

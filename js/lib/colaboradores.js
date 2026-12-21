@@ -32,6 +32,13 @@ export const CAMPOS_DA_PLANILHA = [
   { chave: 'temFilhos', rotulo: 'Tem filhos (Sim ou Não)', sinonimos: ['tem filhos', 'tem filho', 'possui filhos', 'possui filho'] },
   { chave: 'genero', rotulo: 'Gênero (só para saber se é pai ou mãe)', sinonimos: ['genero', 'sexo'] },
   { chave: 'telefone', rotulo: 'Telefone', sinonimos: ['telefone', 'celular', 'whatsapp', 'whats', 'fone'] },
+  // Antes do "E-mail": na busca por títulos parecidos o primeiro campo escolhe primeiro, e "E-mail institucional" também
+  // tem "email" no título.
+  {
+    chave: 'emailInstitucional',
+    rotulo: 'E-mail institucional',
+    sinonimos: ['email institucional', 'e mail institucional', 'email corporativo', 'e mail corporativo', 'email da empresa', 'e mail da empresa'],
+  },
   { chave: 'email', rotulo: 'E-mail', sinonimos: ['email', 'e mail'] },
 ]
 
@@ -96,6 +103,8 @@ export function validarColaborador(entrada, { colaboradores = [], setores = [], 
   const paiOuMae = entrada.paiOuMae ?? ''
   const telefone = normalizarWhatsapp(entrada.telefone)
   const email = normalizarEmail(entrada.email)
+  // E-mail institucional (21/12/2026): opcional, muita gente não tem; não pode ser o mesmo de outro colaborador.
+  const emailInstitucional = normalizarEmail(entrada.emailInstitucional)
 
   if (!nome) erros.nome = 'Informe o nome.'
   else if (nome.length > 120) erros.nome = 'Use até 120 letras.'
@@ -110,6 +119,11 @@ export function validarColaborador(entrada, { colaboradores = [], setores = [], 
   if (paiOuMae && !PAI_OU_MAE.some((p) => p.valor === paiOuMae)) erros.paiOuMae = 'Escolha Pai, Mãe ou Não.'
   if (telefone === null) erros.telefone = 'Use o número com DDD, por exemplo (71) 99999-9999.'
   if (email && !FORMATO_EMAIL.test(email)) erros.email = 'Esse e-mail não parece válido.'
+  if (emailInstitucional) {
+    const dono = colaboradores.find((c) => c.id !== idAtual && normalizarEmail(c.emailInstitucional) === emailInstitucional)
+    if (!FORMATO_EMAIL.test(emailInstitucional)) erros.emailInstitucional = 'Esse e-mail não parece válido.'
+    else if (dono) erros.emailInstitucional = `Esse e-mail institucional já está no cadastro de ${dono.nome}.`
+  }
 
   let nascimento = null
   if (limparEspacos(entrada.aniversario)) {
@@ -138,6 +152,7 @@ export function validarColaborador(entrada, { colaboradores = [], setores = [], 
       paiOuMae,
       telefone: telefone ?? '',
       email,
+      emailInstitucional,
     },
   }
 }
@@ -190,10 +205,14 @@ export function validarInformacoesPessoais(entrada = {}) {
   return { erros, valido: Object.keys(erros).length === 0, dados }
 }
 
-// Filtros da lista geral. filtros: { busca, setor, loja, lideranca, situacao }.
-export function filtrarColaboradores(lista, { busca = '', setor = '', loja = '', lideranca = '', situacao = 'ativos' } = {}) {
+export const temEmailInstitucional = (c) => Boolean(limparEspacos(c?.emailInstitucional))
+
+// Filtros da lista geral. filtros: { busca, setor, loja, lideranca, situacao, emailInstitucional }, com
+// emailInstitucional = '' (todos), 'tem' ou 'nao'.
+export function filtrarColaboradores(lista, { busca = '', setor = '', loja = '', lideranca = '', situacao = 'ativos', emailInstitucional = '' } = {}) {
   return lista
     .filter((c) => (situacao === 'ativos' ? c.ativo !== false : situacao === 'inativos' ? c.ativo === false : true))
+    .filter((c) => !emailInstitucional || (emailInstitucional === 'tem') === temEmailInstitucional(c))
     .filter((c) => !setor || (setor === SEM_SETOR ? !limparEspacos(c.setor) : normalizar(c.setor) === normalizar(setor)))
     .filter((c) => !loja || c.loja === loja)
     .filter((c) => !lideranca || (lideranca === 'sem' ? !c.lideranca : c.lideranca === lideranca))
@@ -293,6 +312,8 @@ export function liderancasAoDefinirResponsaveis({ setores, colaboradores, setorI
 // situacao: 'novo' | 'existente' | 'repetido' | 'ignorado'.
 export function prepararImportacao({ registros, colaboradores, setores }) {
   const existentes = new Map(colaboradores.map((c) => [normalizar(c.nome), c]))
+  const donosDoInstitucional = new Map(colaboradores.filter(temEmailInstitucional).map((c) => [normalizarEmail(c.emailInstitucional), c]))
+  const institucionaisDaPlanilha = new Set()
   const vistos = new Set()
   const setoresNovos = new Map()
   const itens = registros.map(({ linha, valores }) => {
@@ -380,6 +401,20 @@ export function prepararImportacao({ registros, colaboradores, setores }) {
     }
 
     const atual = existentes.get(chave)
+
+    // E-mail institucional: válido, sem ser de outro colaborador nem repetido na planilha; senão fica em branco.
+    const institucional = normalizarEmail(valores.emailInstitucional)
+    if (institucional) {
+      const dono = donosDoInstitucional.get(institucional)
+      if (!FORMATO_EMAIL.test(institucional)) avisos.push(`E-mail institucional "${institucional}" não parece válido; fica em branco.`)
+      else if (dono && dono.id !== atual?.id) avisos.push(`E-mail institucional já é de ${dono.nome}; fica em branco.`)
+      else if (institucionaisDaPlanilha.has(institucional)) avisos.push('E-mail institucional repetido na planilha; fica em branco.')
+      else {
+        dados.emailInstitucional = institucional
+        institucionaisDaPlanilha.add(institucional)
+      }
+    }
+
     return {
       linha,
       nome,
@@ -460,6 +495,7 @@ export function operacoesDaImportacao(previa, { setores, atualizarExistentes = t
           paiOuMae: item.dados.paiOuMae ?? '',
           telefone: item.dados.telefone ?? '',
           email: item.dados.email ?? '',
+          emailInstitucional: item.dados.emailInstitucional ?? '',
           desligamento: null,
           ativo: true,
           criadoEm: agora(),
@@ -513,7 +549,9 @@ export function operacoesDaImportacao(previa, { setores, atualizarExistentes = t
 }
 
 // Planilha "Baixar lista" (as colunas voltam certinho na importação).
-export const CABECALHO_DA_LISTA = ['Nome', 'Setor', 'Loja', 'Cargo', 'Liderança', 'Aniversário', 'Data de admissão', 'Pai ou mãe', 'Telefone', 'E-mail', 'Situação']
+export const CABECALHO_DA_LISTA = [
+  'Nome', 'Setor', 'Loja', 'Cargo', 'Liderança', 'Aniversário', 'Data de admissão', 'Pai ou mãe', 'Telefone', 'E-mail', 'E-mail institucional', 'Situação',
+]
 
 export const linhaDaLista = (c) => [
   c.nome ?? '',
@@ -526,6 +564,7 @@ export const linhaDaLista = (c) => [
   c.paiOuMae ?? '',
   formatarWhatsapp(c.telefone),
   c.email ?? '',
+  c.emailInstitucional ?? '',
   c.ativo === false ? 'Desligado' : 'Ativo',
 ]
 
@@ -595,6 +634,7 @@ export function operacoesDosDesligados(previa, { novoId, agora }) {
           paiOuMae: '',
           telefone: '',
           email: '',
+          emailInstitucional: '',
           desligamento: desligamento ?? null,
           ativo: false,
           criadoEm: agora(),

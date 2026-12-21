@@ -17,6 +17,10 @@ export function telefoneDoColaborador(c) {
 
 export const emailDoColaborador = (c) => (c.email ? el('a', { href: `mailto:${c.email}` }, c.email) : '')
 
+// E-mail institucional (21/12/2026): o da empresa, que muita gente não tem.
+export const emailInstitucionalDoColaborador = (c) =>
+  c.emailInstitucional ? el('a', { href: `mailto:${c.emailInstitucional}` }, c.emailInstitucional) : el('span', { class: 'texto-suave' }, 'Não tem')
+
 export function contatosDoColaborador(c) {
   if (!c.telefone && !c.email) return el('span', { class: 'texto-suave' }, 'Sem contato cadastrado')
   return el(

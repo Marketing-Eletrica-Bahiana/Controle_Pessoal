@@ -233,17 +233,17 @@ describe('colaboradores: lista e setores', () => {
 
   it('exporta a lista com aniversário sem ano', () => {
     assert.equal(CABECALHO_DA_LISTA[0], 'Nome')
-    assert.deepEqual(linhaDaLista({ nome: 'A', setor: 'B', loja: 'Aracaju', cargo: '', lideranca: '', nascimentoDia: 5, nascimentoMes: 3, admissao: '2020-03-01', ativo: true }), ['A', 'B', 'Aracaju', '', '', '05/03', '01/03/2020', '', '', '', 'Ativo'])
+    assert.deepEqual(linhaDaLista({ nome: 'A', setor: 'B', loja: 'Aracaju', cargo: '', lideranca: '', nascimentoDia: 5, nascimentoMes: 3, admissao: '2020-03-01', ativo: true }), ['A', 'B', 'Aracaju', '', '', '05/03', '01/03/2020', '', '', '', '', 'Ativo'])
   })
 
   it('a planilha baixada volta na importação com os contatos (pai ou mãe só pela lista oficial)', () => {
-    const c = { id: 'v1', nome: 'Vítor Vendedor', setor: 'Comercial', loja: 'Aracaju', paiOuMae: 'Pai', telefone: '71999998888', email: 'vitor@exemplo.com', ativo: true }
+    const c = { id: 'v1', nome: 'Vítor Vendedor', setor: 'Comercial', loja: 'Aracaju', paiOuMae: 'Pai', telefone: '71999998888', email: 'vitor@exemplo.com', emailInstitucional: 'vitor@empresa.exemplo.com', ativo: true }
     assert.equal(CABECALHO_DA_LISTA.length, linhaDaLista(c).length)
     const linhas = [CABECALHO_DA_LISTA, linhaDaLista(c)]
     const mapa = sugerirMapeamento(linhas[0], CAMPOS_DA_PLANILHA)
     const previa = prepararImportacao({ registros: extrairRegistros(linhas, 0, mapa), colaboradores, setores })
-    const { paiOuMae, telefone, email } = previa.itens[0].dados
-    assert.deepEqual({ paiOuMae, telefone, email }, { paiOuMae: undefined, telefone: '71999998888', email: 'vitor@exemplo.com' })
+    const { paiOuMae, telefone, email, emailInstitucional } = previa.itens[0].dados
+    assert.deepEqual({ paiOuMae, telefone, email, emailInstitucional }, { paiOuMae: undefined, telefone: '71999998888', email: 'vitor@exemplo.com', emailInstitucional: 'vitor@empresa.exemplo.com' })
     assert.deepEqual(previa.itens[0].avisos, [])
   })
 })
@@ -348,7 +348,7 @@ describe('importação de planilha', () => {
     const indice = acharCabecalho(linhas, CAMPOS_DA_PLANILHA)
     assert.equal(indice, 2)
     const mapa = sugerirMapeamento(linhas[indice], CAMPOS_DA_PLANILHA)
-    assert.deepEqual(mapa, { nome: 0, setor: 1, loja: 2, cargo: 3, lideranca: 4, nascimento: 5, admissao: 6, temFilhos: -1, genero: -1, telefone: -1, email: -1 })
+    assert.deepEqual(mapa, { nome: 0, setor: 1, loja: 2, cargo: 3, lideranca: 4, nascimento: 5, admissao: 6, temFilhos: -1, genero: -1, telefone: -1, emailInstitucional: -1, email: -1 })
     assert.equal(nomeDaColuna(0), 'A')
     assert.equal(nomeDaColuna(27), 'AB')
     assert.deepEqual(exemplosDaColuna(linhas, indice, 1, 2), ['Comercial', 'Financeiro'])
@@ -361,7 +361,48 @@ describe('importação de planilha', () => {
     assert.equal(mapa.temFilhos, -1)
     assert.equal(mapa.genero, -1)
     assert.equal(mapa.telefone, 3)
-    assert.equal(mapa.email, 4)
+    // "E-mail corporativo" é o institucional (21/12/2026); "E-mail" sozinho continua o de contato.
+    assert.equal(mapa.emailInstitucional, 4)
+    assert.equal(mapa.email, -1)
+    const ambos = sugerirMapeamento(['Nome', 'E-mail', 'E-mail institucional'], CAMPOS_DA_PLANILHA)
+    assert.deepEqual([ambos.email, ambos.emailInstitucional], [1, 2])
+    // Lista oficial: "Email Pessoal" e "Email Corporativo", em qualquer ordem.
+    for (const cabecalho of [['Nome', 'Email Pessoal', 'Email Corporativo'], ['Nome', 'Email Corporativo', 'Email Pessoal']]) {
+      const m = sugerirMapeamento(cabecalho, CAMPOS_DA_PLANILHA)
+      assert.equal(cabecalho[m.email], 'Email Pessoal')
+      assert.equal(cabecalho[m.emailInstitucional], 'Email Corporativo')
+    }
+    assert.equal(sugerirMapeamento(['Nome', 'Email Pessoal'], CAMPOS_DA_PLANILHA).emailInstitucional, -1)
+  })
+
+  it('e-mail institucional: opcional, válido, sem repetir e com filtro de quem tem', () => {
+    const lista = [
+      { id: 'a', nome: 'Ana', ativo: true, emailInstitucional: 'ana@empresa.exemplo.com' },
+      { id: 'b', nome: 'Bia', ativo: true },
+      { id: 'c', nome: 'Caio', ativo: true, emailInstitucional: '  ' },
+    ]
+    assert.deepEqual(filtrarColaboradores(lista, { emailInstitucional: 'tem' }).map((c) => c.id), ['a'])
+    assert.deepEqual(filtrarColaboradores(lista, { emailInstitucional: 'nao' }).map((c) => c.id), ['b', 'c'])
+    assert.equal(filtrarColaboradores(lista).length, 3)
+    const base = { nome: 'Nova Pessoa', setor: 'RH', loja: 'Aracaju' }
+    const ok = validarColaborador({ ...base, emailInstitucional: ' Nova@Empresa.Exemplo.com ' }, { colaboradores: lista })
+    assert.ok(ok.valido)
+    assert.equal(ok.dados.emailInstitucional, 'nova@empresa.exemplo.com')
+    assert.equal(validarColaborador(base).dados.emailInstitucional, '')
+    assert.match(validarColaborador({ ...base, emailInstitucional: 'sem-arroba' }).erros.emailInstitucional, /não parece válido/)
+    assert.match(validarColaborador({ ...base, emailInstitucional: 'ANA@empresa.exemplo.com' }, { colaboradores: lista }).erros.emailInstitucional, /Ana/)
+    assert.ok(validarColaborador({ ...base, nome: 'Ana', emailInstitucional: 'ana@empresa.exemplo.com' }, { colaboradores: lista, idAtual: 'a' }).valido)
+    // Importação: repetido na planilha ou de outra pessoa fica em branco, com aviso.
+    const registros = [
+      { linha: 2, valores: { nome: 'Pessoa Um', emailInstitucional: 'um@empresa.exemplo.com' } },
+      { linha: 3, valores: { nome: 'Pessoa Dois', emailInstitucional: 'um@empresa.exemplo.com' } },
+      { linha: 4, valores: { nome: 'Pessoa Tres', emailInstitucional: 'ana@empresa.exemplo.com' } },
+    ]
+    const previa = prepararImportacao({ registros, colaboradores: lista, setores: [] })
+    assert.equal(previa.itens[0].dados.emailInstitucional, 'um@empresa.exemplo.com')
+    assert.ok(!('emailInstitucional' in previa.itens[1].dados))
+    assert.match(previa.itens[1].avisos.join(' '), /repetido/)
+    assert.match(previa.itens[2].avisos.join(' '), /Ana/)
   })
 
   it('acha as colunas da lista oficial de colaboradores', () => {

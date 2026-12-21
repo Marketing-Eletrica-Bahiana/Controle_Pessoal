@@ -138,6 +138,18 @@ digitar: as pessoas da marca aparecem como sugestão, já com a função. Dá pa
 a caixa **Guardar também na ficha da marca** (já marcada) cadastra a pessoa para as próximas listas. A função aparece
 junto da marca no check-in, no resumo e nas planilhas (por exemplo, "Soprano · Palestrante").
 
+## E-mail institucional
+
+O cadastro de cada colaborador tem o campo **E-mail institucional** (o e-mail da empresa), separado do e-mail de
+contato. Ele é opcional: quem não tem fica com "Não tem" na ficha.
+
+- **Uma pessoa de cada vez:** edite o cadastro e preencha "E-mail institucional".
+- **Muitas de uma vez:** em **Importar planilha**, a coluna "Email Corporativo" da lista oficial (ou "E-mail
+  institucional") entra sozinha nesse campo. E-mail inválido, repetido na planilha ou que já é de outra pessoa fica em
+  branco, com aviso na prévia.
+- **Quem tem e quem não tem:** na lista de **Colaboradores**, use o filtro "E-mail institucional" (Tem ou Não tem).
+  "Baixar lista" baixa o que está filtrado, com a coluna do e-mail institucional.
+
 ## Pais e mães
 
 A lista fica em **Colaboradores > Pais e mães** e só mostra quem está ativo e marcado no cadastro.
@@ -327,6 +339,9 @@ entre no GitHub com uma conta que tenha acesso à organização Marketing-Eletri
 
 A mais recente primeiro. Cada alteração entra aqui no mesmo envio em que vai para o site.
 
+- **21/12/2026**: novo campo **E-mail institucional** no cadastro dos colaboradores (opcional, porque muita gente não
+  tem), na ficha ("Não tem" quando vazio), na importação (coluna "Email Corporativo" da lista oficial) e em "Baixar
+  lista". Na lista de Colaboradores, o filtro "E-mail institucional" mostra quem tem e quem não tem.
 - **17/12/2026**: a aba **Listas** separa as listas **por ano** (o mais novo primeiro), com o ano e a quantidade de
   listas em cima de cada grupo. O filtro "Ano" continua funcionando.
 - **16/12/2026**: nova função de pessoa de fornecedor, **Consultor Técnico** (junto de Palestrante, para quem vem dar

@@ -143,10 +143,11 @@ Nomes exatos (as regras dependem deles):
   `"Lauro de Freitas"` ou `"Aracaju"`; `LOJAS` em `js/config.js`), `cargo`, `lideranca`
   (`"Gerente"`, `"Coordenador"`, `"Supervisor"` ou `""`), `nascimentoDia` e `nascimentoMes` (números ou null; o
   ano nunca é guardado, LGPD), `admissao` (`"AAAA-MM-DD"` ou null), `paiOuMae` (`"Pai"`, `"Mãe"` ou `""`),
-  `telefone` (só números com DDD, 10 ou 11), `email` (minúsculas), `desligamento` (`"AAAA-MM-DD"` ou null),
+  `telefone` (só números com DDD, 10 ou 11), `email` (o de contato, minúsculas), `emailInstitucional` (o da empresa,
+  minúsculas, `""` quando a pessoa não tem; desde 21/12/2026), `desligamento` (`"AAAA-MM-DD"` ou null),
   `informacoesPessoais` (`{ pet, familia, sonhos, time, hobby }`, textos de até 300 letras), `ativo`, `criadoEm`,
-  `atualizadoEm`. IDs automáticos. Cadastro antigo pode não ter `paiOuMae`, `telefone`, `email` e
-  `informacoesPessoais`: o código trata como vazio e os campos aparecem quando a pessoa é salva.
+  `atualizadoEm`. IDs automáticos. Cadastro antigo pode não ter `paiOuMae`, `telefone`, `email`,
+  `emailInstitucional` e `informacoesPessoais`: o código trata como vazio e os campos aparecem quando a pessoa é salva.
 - `setores/{id}`: `nome`, `gerentes`, `coordenadores` e `supervisores` (listas de IDs de
   colaboradores). Setor antigo pode não ter `coordenadores`: o código trata como lista vazia e o
   campo aparece quando alguém entra nele. ID tirado do nome sem acentos (`"recursos-humanos"`),
@@ -445,8 +446,16 @@ Telas em `js/telas/aniversariantes.js` (mês) e `js/telas/aniversariantes/` (`co
   pessoa é marcada no cadastro. `Gênero` e `Tem Filhos` só servem
   para esse cálculo e não são guardados. Conferido em 04/11/2026 com a lista real, sem gravar: o cálculo bate com
   as abas "Pais" e "Mães" da própria lista (`normalizarTemFilhos`, `paiOuMaeDoGenero`).
-- Na lista oficial, `Telefone` cai em "Celular" e `E-mail` em "Email Pessoal", a primeira coluna de e-mail; a
-  pessoa pode trocar por "Email Corporativo" na tela das colunas. "Telefone de Emergência" não é importado.
+- Na lista oficial, `Telefone` cai em "Celular", `E-mail` em "Email Pessoal" e `E-mail institucional` em "Email
+  Corporativo" (teste em `tests/colaboradores.test.js`). "Telefone de Emergência" não é importado.
+- E-mail institucional (21/12/2026, a pedido: "tem gente que tem e tem muitos que não tem"): campo opcional
+  `emailInstitucional`, separado do `email` de contato. Formulário (abaixo de Telefone e E-mail), ficha ("Não tem"
+  quando vazio, `emailInstitucionalDoColaborador` em `contatos.js`), filtro "E-mail institucional: Todos / Tem / Não
+  tem" na lista geral (`filtrarColaboradores`, `temEmailInstitucional`; o nome do arquivo baixado diz o filtro) e
+  coluna em "Baixar lista" (`CABECALHO_DA_LISTA`). Validação: formato de e-mail, sem forçar domínio, e nunca o mesmo
+  de outro colaborador ("já está no cadastro de ..."). Na importação, inválido, de outra pessoa ou repetido na
+  planilha fica em branco, com aviso. Títulos aceitos: "E-mail institucional", "E-mail corporativo", "E-mail da
+  empresa"; esse campo vem antes do `email` em `CAMPOS_DA_PLANILHA`, porque o primeiro campo escolhe a coluna antes.
 - Prévia da importação (`js/ui/importador.js`): colunas sem nenhum dado ficam de fora, e os avisos ficam junto do
   nome, para continuarem à vista nas planilhas com muitas colunas.
 - Ramal: `#/ramal` (`js/telas/ramal.js`), aba do menu para todos os papéis, por enquanto só com a tela vazia.

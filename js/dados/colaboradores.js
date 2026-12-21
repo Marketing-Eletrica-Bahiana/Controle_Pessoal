@@ -1,9 +1,9 @@
 // Gravação de colaboradores/{id} e setores/{id}.
 // colaboradores: nome, setor (nome do setor), loja, cargo, lideranca, nascimentoDia, nascimentoMes,
-//   admissao ("AAAA-MM-DD"), paiOuMae ("Pai", "Mãe" ou ""), telefone (só números com DDD), email,
-//   desligamento ("AAAA-MM-DD" ou null), informacoesPessoais ({ pet, familia, sonhos, time, hobby }), ativo, criadoEm,
-//   atualizadoEm. Nascimento sem ano (LGPD).
-//   Cadastro antigo pode não ter paiOuMae, telefone, email, desligamento e informacoesPessoais.
+//   admissao ("AAAA-MM-DD"), paiOuMae ("Pai", "Mãe" ou ""), telefone (só números com DDD), email (o de contato),
+//   emailInstitucional (o da empresa, "" quando a pessoa não tem), desligamento ("AAAA-MM-DD" ou null),
+//   informacoesPessoais ({ pet, familia, sonhos, time, hobby }), ativo, criadoEm, atualizadoEm. Nascimento sem ano (LGPD).
+//   Cadastro antigo pode não ter paiOuMae, telefone, email, emailInstitucional, desligamento e informacoesPessoais.
 // setores: nome, gerentes, coordenadores e supervisores (listas de ids de colaboradores).
 //   Setor antigo pode não ter "coordenadores"; o campo aparece quando alguém entra nele.
 import {

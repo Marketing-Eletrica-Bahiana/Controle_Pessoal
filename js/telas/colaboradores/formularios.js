@@ -59,6 +59,13 @@ export function abrirFormularioColaborador({ colaborador = null, dados, aoSalvar
       opcional: true,
       entrada: entradaTexto({ type: 'email', value: colaborador?.email ?? '', inputmode: 'email', autocapitalize: 'none', spellcheck: 'false', maxlength: 120 }),
     }),
+    // E-mail institucional (21/12/2026): o da empresa, para quem tem. Muita gente não tem: fica em branco.
+    emailInstitucional: campo({
+      rotulo: 'E-mail institucional',
+      opcional: true,
+      ajuda: 'O e-mail da empresa. Deixe em branco se a pessoa não tem.',
+      entrada: entradaTexto({ type: 'email', value: colaborador?.emailInstitucional ?? '', inputmode: 'email', autocapitalize: 'none', spellcheck: 'false', maxlength: 120 }),
+    }),
     paiOuMae: campo({
       rotulo: 'É pai ou mãe?',
       entrada: selecao([{ valor: '', rotulo: 'Não' }, ...PAI_OU_MAE.map((p) => p.valor)], colaborador?.paiOuMae ?? ''),
@@ -76,6 +83,7 @@ export function abrirFormularioColaborador({ colaborador = null, dados, aoSalvar
     el('div', { class: 'formulario__linha' }, campos.cargo.no, campos.lideranca.no),
     el('div', { class: 'formulario__linha' }, campos.aniversario.no, campos.admissao.no),
     el('div', { class: 'formulario__linha' }, campos.telefone.no, campos.email.no),
+    campos.emailInstitucional.no,
     campos.paiOuMae.no,
     listaDeSetores,
     caixaDeErro,
@@ -341,6 +349,7 @@ export function abrirImportacaoColaboradores({ dados }) {
       { rotulo: 'Admissão', celula: (i) => formatarData(i.dados?.admissao) },
       { rotulo: 'Telefone', celula: (i) => formatarWhatsapp(i.dados?.telefone) },
       { rotulo: 'E-mail', celula: (i) => i.dados?.email ?? '' },
+      { rotulo: 'E-mail institucional', celula: (i) => i.dados?.emailInstitucional ?? '' },
     ],
     contarGravacoes: (previa, opcoes) =>
       previa.contagem.novos + (opcoes.atualizar || opcoes.substituir ? previa.contagem.existentes : 0) + (opcoes.substituir ? previa.ausentes.length : 0),
