@@ -36,6 +36,7 @@ const PERMISSOES = {
   cadastrarEletricista: TODOS,
   fazerCheckin: TODOS,
   baixarListas: TODOS,
+  verVerbas: ADMIN,
 }
 
 export const pode = (pessoa, acao) => Boolean(PERMISSOES[acao]?.(pessoa?.papel))

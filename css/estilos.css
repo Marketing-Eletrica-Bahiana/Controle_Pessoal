@@ -2018,6 +2018,44 @@ a.tabela__nome:hover {
   font-size: 1.25rem;
 }
 
+.cartao-fornecedor__saldo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--medio-20);
+  font-size: 0.9375rem;
+}
+
+.cartao-fornecedor__saldo .icone {
+  width: 16px;
+  height: 16px;
+  color: var(--medio);
+}
+
+/* Verbas dos fornecedores: valores em reais são compridos, então o número encolhe em vez de quebrar. */
+.indicadores--dinheiro .indicador__valor {
+  font-size: clamp(1.125rem, 2.4vw, 1.75rem);
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .indicadores--dinheiro .indicador:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+.previsao-do-saldo {
+  padding: 12px 16px;
+  border-radius: var(--raio);
+  background: var(--medio-10);
+}
+
+.nome-do-arquivo {
+  overflow-wrap: anywhere;
+}
+
 .opcao--destaque .opcao {
   font-weight: 700;
 }

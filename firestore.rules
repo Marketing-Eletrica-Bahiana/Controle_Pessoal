@@ -52,6 +52,18 @@ service cloud.firestore {
       allow write: if admin();
     }
 
+    // Verbas e arquivos dos fornecedores: só o admin vê e grava. O conteúdo de cada arquivo fica em "partes".
+    match /verbas/{id} {
+      allow read, write: if admin();
+    }
+    match /arquivosFornecedores/{id} {
+      allow read, write: if admin();
+
+      match /partes/{parte} {
+        allow read, write: if admin();
+      }
+    }
+
     // Outras pessoas (Diretoria, prestadores de serviço...): todos leem, só o admin grava.
     match /outrasPessoas/{id} {
       allow read: if ativo();

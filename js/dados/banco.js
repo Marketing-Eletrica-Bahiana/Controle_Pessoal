@@ -6,7 +6,7 @@ import {
   GoogleAuthProvider, getAuth, getRedirectResult, onAuthStateChanged, signInWithPopup, signInWithRedirect, signOut,
 } from 'firebase/auth'
 import {
-  Timestamp, arrayRemove, arrayUnion, clearIndexedDbPersistence, collection, collectionGroup, deleteDoc, doc,
+  Bytes, Timestamp, arrayRemove, arrayUnion, clearIndexedDbPersistence, collection, collectionGroup, deleteDoc, doc,
   getCountFromServer, getDoc, getDocs, initializeFirestore, onSnapshot, persistentLocalCache,
   persistentMultipleTabManager, query, runTransaction, serverTimestamp, setDoc, terminate, updateDoc,
   waitForPendingWrites, where, writeBatch,
@@ -142,6 +142,9 @@ export const novoId = (caminhoColecao) => doc(refColecao(caminhoColecao)).id
 export const agora = () => serverTimestamp()
 export const incluirNaLista = (...valores) => arrayUnion(...valores)
 export const tirarDaLista = (...valores) => arrayRemove(...valores)
+// Conteúdo de arquivo (Uint8Array) no formato que o Firestore guarda, e de volta.
+export const paraBytes = (conteudo) => Bytes.fromUint8Array(conteudo)
+export const deBytes = (bytes) => bytes.toUint8Array()
 
 export const definir = (caminho, dados, { mesclar = false } = {}) => setDoc(refDoc(caminho), dados, { merge: mesclar })
 export const atualizar = (caminho, dados) => updateDoc(refDoc(caminho), dados)

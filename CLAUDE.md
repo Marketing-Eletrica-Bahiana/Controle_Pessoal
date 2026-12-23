@@ -81,6 +81,10 @@ fornecedores, eletricistas do CAE, listas de presença com check-in pelo celular
     "Listas").
 26. (Feita em 10/12/2026, a pedido: "também preciso que seja possível adicionar mais de um participante por vez,
     buscando e selecionando") Vários de uma vez no "Adicionar participante não convocado" (ver "Listas").
+27. (Feita em 23/12/2026, a pedido: "eu quero a opção de subir arquivos de fornecedores. A partir de janeiro vamos
+    adicionar mais informações para ter controle de verbas dos fornecedores durante o ano. [...] adicionar para cada
+    fornecedor as verbas linkada a marca, e eu quero que cálculos de soma e subtração sejam feitos automaticamente")
+    Verbas e arquivos dos fornecedores (ver "Verbas e arquivos dos fornecedores").
 
 A pessoa autorizou fazer as etapas 2 a 6 em sequência, sem pedir aprovação entre elas, depois de
 conferida a integração da Etapa 1.
@@ -115,7 +119,7 @@ conferida a integração da Etapa 1.
 
 - `js/dados/banco.js`: único módulo que importa o Firebase. Funções por caminho em texto
   (`ouvirColecao`, `ouvirDocumento`, `lerColecao`, `lerGrupo`, `contar`, `definir`, `atualizar`,
-  `apagar`, `gravarLote`, `transacao`, `agora`, `incluirNaLista`, `tirarDaLista`). Devolve objetos
+  `apagar`, `gravarLote`, `transacao`, `agora`, `incluirNaLista`, `tirarDaLista`, `paraBytes`, `deBytes`). Devolve objetos
   `{ id, ...campos }` com Timestamps já como `Date`.
 - Firestore com cache no aparelho (`persistentLocalCache`): o check-in funciona com internet fraca.
   Ao sair, espera as gravações pendentes (até 4 s; se não der, avisa e não sai) e apaga o cache.
@@ -158,6 +162,11 @@ Nomes exatos (as regras dependem deles):
   preciso que adicione Consultor Técnico"), `"Representante"` ou `"Convidado"`, na ordem de `FUNCOES_DO_FORNECEDOR`;
   a mensagem de erro sai de `ESCOLHA_A_FUNCAO`; telefone só com números). Só o nome é obrigatório. Marca
   antiga não tem `pessoas`: o código trata como lista vazia.
+- `verbas/{id}` (Etapa 27, só admin lê e grava): `fornecedorId`, `tipo` (`"verba"` ou `"gasto"`), `valor` (centavos,
+  número inteiro, sempre positivo), `data` (`"AAAA-MM-DD"`), `descricao`, `criadoPor` (nome), `criadoEm`, `atualizadoEm`.
+- `arquivosFornecedores/{id}` (Etapa 27, só admin lê e grava): `fornecedorId`, `nome`, `tamanho` (bytes), `partes`
+  (quantas), `pronto` (só `true` depois da última parte), `enviadoPor` (nome), `criadoEm`. O conteúdo fica em
+  `arquivosFornecedores/{id}/partes/{0000, 0001...}`, campo `dados` (Bytes, até 900 KB).
 - `eletricistas/{id}`: `nome`, `whatsapp` (só números com DDD, 10 ou 11), `vendedorId`,
   `vendedorNome`, `dataCadastro` (Timestamp), `ativo`, `cpf` (11 números ou vazio) e `cadastradoNoCae` (`"Sim"`,
   `"Não"` ou vazio), desde 16/12/2026. Cadastro antigo não tem os dois últimos (o código trata como vazio) e pode ter
@@ -523,6 +532,28 @@ Pedido: na ficha do fornecedor, adicionar palestrante, representante ou convidad
   presenças antigas têm só a marca. `marcaDaPresenca`, `funcaoDaPresenca` e `nomeComFuncao` (`js/lib/listas.js`) leem
   o detalhe; o resumo agrupa pela marca e mostra "Nome (Função)", assim como "Quem a marca enviou" na ficha.
 
+## Verbas e arquivos dos fornecedores (Etapa 27)
+
+- Só admin (permissão `verVerbas` em `js/lib/papeis.js` e regras do Firestore; decisão minha, por serem valores e
+  documentos comerciais). O organizador não ouve essas coleções e não vê as abas, os blocos nem o saldo no cartão.
+- Verbas: regras em `js/lib/verbas.js` (testes em `tests/verbas.test.js`), gravação em `js/dados/verbas.js`, telas em
+  `js/telas/fornecedores/verbas.js`. O saldo nunca é gravado nem digitado: sai de `totaisDeVerbas` (verbas menos
+  gastos). Contas sempre em centavos inteiros (`lerValor`, `formatarReais`, `formatarValor`); `lerValor` devolve null na
+  dúvida ("1,500"). `extrato` dá o saldo depois de cada lançamento (no mesmo dia, verba antes de gasto).
+- Cada ano é uma conta (o ano da `data`); o saldo não passa para o ano seguinte (decisão minha, avisada). O ano
+  escolhido (`anoDasVerbas`) é o mesmo na ficha, em `#/fornecedores/verbas` e no cartão da marca, e muda para o ano do
+  lançamento salvo. Ainda não há "verba combinada" separada de "verba recebida": perguntar antes de criar.
+- `#/fornecedores/verbas`: total geral, tabela por marca (`resumoPorMarca`: ativas sempre, desativadas só com
+  lançamento) e "Baixar planilha" (abas Resumo e Lançamentos). `abas` "Marcas" / "Verbas" só para admin.
+- Arquivos: o Firebase Storage não está ligado (exige o plano pago Blaze), então o conteúdo fica no próprio Firestore,
+  em partes. Regras em `js/lib/arquivos.js` (com testes), gravação em `js/dados/arquivosFornecedores.js`, tela em
+  `js/telas/fornecedores/arquivos.js`. Limites: 10 MB por arquivo e 700 MB no total (`LIMITE_DE_TODOS`), porque o plano
+  gratuito tem 1 GB e, cheio, pararia até o check-in. Envio: documento com `pronto: false`, partes, `pronto: true`; se
+  falhar, apaga o que subiu. O arquivo é sempre baixado, nunca aberto dentro do site, e HTML e SVG não são aceitos.
+- A ficha é redesenhada a cada mudança: o andamento do envio fica em `fixos.envio`, que sobrevive aos desenhos.
+- `verbas` e `arquivosFornecedores` são fontes opcionais: sem as regras novas, os blocos mostram `avisoDasRegras` e o
+  resto da aba funciona. Demonstração: `?semRegra=verbas,arquivosFornecedores`.
+
 ## Informações Pessoais (Etapa 12)
 
 Pedido: na ficha do colaborador, um quadro "Informações Pessoais" ligado à participação nas ações internas, com os
@@ -729,10 +760,12 @@ Se a semente mudar aqui, a do outro computador continua a antiga, o que não atr
 - Testes de tela feitos na demonstração local; o login real e as regras publicadas só podem ser
   conferidos com uma conta de verdade.
 - Regras: em 27/11/2026 a pessoa publicou no console o `firestore.rules` inteiro (com `outrasPessoas` e `sorteio`, Etapa
-  22), então o console e o arquivo estão iguais. Ao mudar regra de novo, mandar o texto completo para ela colar.
+  22). Em 23/12/2026 o arquivo ganhou `verbas` e `arquivosFornecedores` (Etapa 27): o texto completo foi mandado para ela
+  colar, e falta confirmar a publicação. Ao mudar regra de novo, mandar o texto completo para ela colar.
 
 ## Pendências
 
+- Publicar no console o `firestore.rules` de 23/12/2026 (verbas e arquivos dos fornecedores).
 - Índice de `pessoaId` para grupos de coleção (README); sem ele, o histórico lê lista por lista.
 - Lista de ramais: a aba está vazia até a lista chegar (ver "Pais e mães e Ramal").
 - Arquivos da Klavika em `fontes/` quando chegarem.

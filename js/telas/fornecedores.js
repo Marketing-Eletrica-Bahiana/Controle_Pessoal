@@ -1,6 +1,7 @@
 // Aba Fornecedores: marcas parceiras (Soprano, Legrand, Ledvance...). A ficha guarda as pessoas da marca
 // (palestrantes, representantes e convidados; ver ./fornecedores/pessoas.js) e as participações nas listas.
-// Endereços: #/fornecedores e #/fornecedores/{id}
+// Para o admin, também as verbas (./fornecedores/verbas.js) e os arquivos (./fornecedores/arquivos.js) da marca.
+// Endereços: #/fornecedores, #/fornecedores/verbas e #/fornecedores/{id}
 import { definirAtivoFornecedor, salvarFornecedor } from '../dados/fornecedores.js'
 import { ouvirFontes } from '../dados/fontes.js'
 import { mensagemDeErro } from '../lib/erros.js'
@@ -9,19 +10,26 @@ import { filtrarFornecedores, validarFornecedor } from '../lib/fornecedores.js'
 import { pode } from '../lib/papeis.js'
 import { endereco } from '../lib/rotas.js'
 import { plural } from '../lib/texto.js'
+import { formatarReais, lancamentosDoAno, totaisDeVerbas } from '../lib/verbas.js'
 import {
-  abrirJanela, aviso, avisar, blocoDeErro, bloco, botao, cabecalhoPagina, campo, campoBusca, carregando, comOcupado, confirmar,
+  abas, abrirJanela, aviso, avisar, blocoDeErro, bloco, botao, cabecalhoPagina, campo, campoBusca, carregando, comOcupado, confirmar,
   entradaComMascara, entradaTexto, estadoVazio, etiqueta, ficha, filtroSelecao, mostrarErros,
 } from '../ui/componentes.js'
 import { el, icone, trocar } from '../ui/dom.js'
+import { blocoDeArquivos } from './fornecedores/arquivos.js'
 import { blocoDePessoas } from './fornecedores/pessoas.js'
+import { abrirLancamento, anoDasVerbas, blocoDeVerbas, visaoDeVerbas } from './fornecedores/verbas.js'
 import { participacoesDoFornecedor } from './listas/historico.js'
+import { avisoDasRegras } from './outrasPessoas/formulario.js'
 
 const filtros = { busca: '', situacao: 'ativos' }
 
 export function montar(raiz, { pessoa, params }) {
-  const [id] = params
+  const [parte] = params
   const admin = pode(pessoa, 'editarCadastros')
+  const veVerbas = pode(pessoa, 'verVerbas')
+  const visao = parte === 'verbas' && veVerbas
+  const id = visao ? null : parte
   let dados = null
   let erro = null
   const area = el('div', { class: 'pagina' })
@@ -32,8 +40,39 @@ export function montar(raiz, { pessoa, params }) {
   function desenhar() {
     if (erro) return trocar(area, blocoDeErro(erro))
     if (!dados) return trocar(area, carregando())
-    if (id) desenharFicha()
+    if (visao) desenharVerbas()
+    else if (id) desenharFicha()
     else desenharLista()
+  }
+
+  // Antes de publicar as regras novas no Firebase, verbas e arquivos chegam vazios e o nome vem em "indisponiveis".
+  const semRegra = (colecao) => (dados.indisponiveis ?? []).includes(colecao)
+
+  const partes = () =>
+    veVerbas &&
+    abas([
+      { rotulo: 'Marcas', icone: 'handshake', href: '#/fornecedores', ativo: !visao },
+      { rotulo: 'Verbas', icone: 'wallet', href: '#/fornecedores/verbas', ativo: visao },
+    ])
+
+  function desenharVerbas() {
+    const lancar = (tipo) => abrirLancamento({ tipo, dados: () => dados, quem: pessoa.nome, redesenhar: desenhar })
+    trocar(
+      area,
+      cabecalhoPagina({
+        titulo: 'Fornecedores',
+        icone: 'handshake',
+        descricao: 'Verbas das marcas no ano: o que cada uma liberou, o que já foi gasto e o saldo, calculado sozinho.',
+        acoes: semRegra('verbas')
+          ? []
+          : [
+              botao({ texto: 'Lançar gasto', icone: 'minus', aoClicar: () => lancar('gasto') }),
+              botao({ texto: 'Adicionar verba', icone: 'plus', variante: 'principal', aoClicar: () => lancar('verba') }),
+            ],
+      }),
+      partes(),
+      ...(semRegra('verbas') ? [avisoDasRegras()] : visaoDeVerbas({ dados: () => dados, redesenhar: desenhar })),
+    )
   }
 
   function desenharLista() {
@@ -55,6 +94,7 @@ export function montar(raiz, { pessoa, params }) {
           descricao: 'Marcas parceiras que participam dos treinamentos e eventos. Na ficha de cada marca ficam os palestrantes, representantes e convidados dela.',
           acoes: [admin && botao({ texto: 'Nova marca', icone: 'plus', variante: 'principal', aoClicar: () => abrirFormulario() })],
         }),
+        partes(),
         el(
           'div',
           { class: 'filtros' },
@@ -108,11 +148,22 @@ export function montar(raiz, { pessoa, params }) {
                 { class: 'cartao cartao--clicavel cartao-fornecedor', href: endereco('fornecedores', f.id) },
                 el('div', { class: 'cartao-setor__topo' }, el('h2', {}, f.nome), f.ativo === false ? etiqueta('Desativada', 'alerta') : etiqueta(plural(vezes, 'participação', 'participações'), vezes ? 'forte' : '')),
                 contato(f, { comLinks: false }),
+                saldoNoCartao(f),
               )
             }),
           )
         : aviso('Nenhuma marca encontrada com essa busca.'),
     )
+  }
+
+  // Só para quem vê as verbas, e só quando a marca tem lançamento no ano escolhido.
+  function saldoNoCartao(f) {
+    if (!veVerbas) return null
+    const ano = anoDasVerbas()
+    const doAno = lancamentosDoAno(dados.verbas, ano).filter((l) => l.fornecedorId === f.id)
+    if (!doAno.length) return null
+    const { saldo } = totaisDeVerbas(doAno)
+    return el('p', { class: 'cartao-fornecedor__saldo' }, icone('wallet'), el('span', {}, `Saldo de ${ano}: `, el('strong', { class: saldo < 0 ? 'texto-alerta' : null }, formatarReais(saldo))))
   }
 
   function contato(f, { comLinks = true } = {}) {
@@ -195,6 +246,7 @@ export function montar(raiz, { pessoa, params }) {
     const f = dados.fornecedores.find((x) => x.id === id)
     if (!f) return trocar(area, cabecalhoPagina({ titulo: 'Marca não encontrada', icone: 'handshake', voltar: { href: '#/fornecedores', texto: 'Fornecedores' } }))
     if (!fixos.participacoes) fixos.participacoes = el('div')
+    if (!fixos.envio) fixos.envio = el('div')
     trocar(
       area,
       cabecalhoPagina({
@@ -219,17 +271,29 @@ export function montar(raiz, { pessoa, params }) {
           ['Telefone', f.contatoTelefone ? el('a', { href: `tel:+55${f.contatoTelefone.replace(/\D/g, '')}` }, f.contatoTelefone) : ''],
         ]),
       ),
+      veVerbas &&
+        (semRegra('verbas')
+          ? bloco({ titulo: 'Verbas', icone: 'wallet' }, avisoDasRegras())
+          : blocoDeVerbas(f, { dados: () => dados, quem: pessoa.nome, redesenhar: desenhar })),
+      veVerbas &&
+        (semRegra('arquivosFornecedores')
+          ? bloco({ titulo: 'Arquivos', icone: 'paperclip' }, avisoDasRegras())
+          : blocoDeArquivos(f, { dados: () => dados, quem: pessoa.nome, envio: fixos.envio })),
       blocoDePessoas(f, { admin, fornecedor: () => dados.fornecedores.find((x) => x.id === id) }),
       fixos.participacoes,
     )
     if (!pararParticipacoes) pararParticipacoes = participacoesDoFornecedor(fixos.participacoes, { fornecedorId: f.id })
   }
 
-  const parar = ouvirFontes(['fornecedores', 'listas'], (novos, e) => {
-    erro = e
-    if (novos) dados = novos
-    desenhar()
-  })
+  const parar = ouvirFontes(
+    ['fornecedores', 'listas'],
+    (novos, e) => {
+      erro = e
+      if (novos) dados = novos
+      desenhar()
+    },
+    { opcionais: veVerbas ? ['verbas', 'arquivosFornecedores'] : [] },
+  )
   desenhar()
   return () => {
     parar()

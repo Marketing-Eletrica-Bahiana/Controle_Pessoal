@@ -138,6 +138,25 @@ digitar: as pessoas da marca aparecem como sugestão, já com a função. Dá pa
 a caixa **Guardar também na ficha da marca** (já marcada) cadastra a pessoa para as próximas listas. A função aparece
 junto da marca no check-in, no resumo e nas planilhas (por exemplo, "Soprano · Palestrante").
 
+## Verbas e arquivos dos fornecedores
+
+Só a **Administração** vê esta parte. A Organização continua vendo as marcas, os contatos e as pessoas.
+
+**Verbas.** Na ficha da marca, use **Adicionar verba** para o que a marca liberou (soma) e **Lançar gasto** para o que foi
+usado (subtrai). Cada lançamento tem valor, data e do que se trata. O site calcula sozinho o total de verbas, o total
+de gastos e o saldo, e a janela já mostra como o saldo vai ficar antes de salvar. Quando os gastos passam da verba, o
+saldo aparece em vermelho. O lápis corrige um lançamento e a lixeira tira; o saldo é refeito na hora.
+
+- Cada ano tem a sua conta: o ano da data diz onde o valor entra, e o saldo de um ano não passa para o outro. Se
+  sobrar verba e ela valer para o ano seguinte, lance o valor como verba no ano novo.
+- Em **Fornecedores > Verbas** ficam todas as marcas juntas no ano escolhido, com o total geral. **Baixar planilha**
+  traz o resumo por marca e todos os lançamentos.
+
+**Arquivos.** Na ficha da marca, **Enviar arquivos** guarda propostas, notas, contratos e materiais (PDF, imagem, Word,
+Excel, PowerPoint, XML ou ZIP). Dá para escolher vários de uma vez. O limite é de 10 MB por arquivo e 700 MB somando
+todas as marcas, para caber no plano gratuito do Firebase. Durante o envio, deixe a página aberta. Um arquivo com a
+etiqueta "Envio incompleto" não terminou de subir: exclua e envie de novo.
+
 ## E-mail institucional
 
 O cadastro de cada colaborador tem o campo **E-mail institucional** (o e-mail da empresa), separado do e-mail de
@@ -339,6 +358,10 @@ entre no GitHub com uma conta que tenha acesso à organização Marketing-Eletri
 
 A mais recente primeiro. Cada alteração entra aqui no mesmo envio em que vai para o site.
 
+- **23/12/2026**: a aba **Fornecedores** ganhou o **controle de verbas** por marca (verbas somam, gastos subtraem e o
+  saldo do ano é calculado sozinho), com a parte "Verbas" juntando todas as marcas e a planilha para baixar, e os
+  **arquivos** de cada marca (enviar, baixar e excluir). Só a Administração vê. **Precisa publicar as regras novas do
+  Firebase** (ver "Como publicar novas regras do Firestore"); até lá, essas partes mostram um aviso e o resto funciona.
 - **21/12/2026**: novo campo **E-mail institucional** no cadastro dos colaboradores (opcional, porque muita gente não
   tem), na ficha ("Não tem" quando vazio), na importação (coluna "Email Corporativo" da lista oficial) e em "Baixar
   lista". Na lista de Colaboradores, o filtro "E-mail institucional" mostra quem tem e quem não tem.
