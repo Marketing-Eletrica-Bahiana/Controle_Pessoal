@@ -760,12 +760,11 @@ Se a semente mudar aqui, a do outro computador continua a antiga, o que não atr
 - Testes de tela feitos na demonstração local; o login real e as regras publicadas só podem ser
   conferidos com uma conta de verdade.
 - Regras: em 27/11/2026 a pessoa publicou no console o `firestore.rules` inteiro (com `outrasPessoas` e `sorteio`, Etapa
-  22). Em 23/12/2026 o arquivo ganhou `verbas` e `arquivosFornecedores` (Etapa 27): o texto completo foi mandado para ela
-  colar, e falta confirmar a publicação. Ao mudar regra de novo, mandar o texto completo para ela colar.
+  22) e, em 23/12/2026, publicou de novo com `verbas` e `arquivosFornecedores` (Etapa 27; publicação confirmada por ela na
+  conversa), então o console e o arquivo estão iguais. Ao mudar regra de novo, mandar o texto completo para ela colar.
 
 ## Pendências
 
-- Publicar no console o `firestore.rules` de 23/12/2026 (verbas e arquivos dos fornecedores).
 - Índice de `pessoaId` para grupos de coleção (README); sem ele, o histórico lê lista por lista.
 - Lista de ramais: a aba está vazia até a lista chegar (ver "Pais e mães e Ramal").
 - Arquivos da Klavika em `fontes/` quando chegarem.

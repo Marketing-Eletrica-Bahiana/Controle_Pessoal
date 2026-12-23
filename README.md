@@ -360,8 +360,8 @@ A mais recente primeiro. Cada alteração entra aqui no mesmo envio em que vai p
 
 - **23/12/2026**: a aba **Fornecedores** ganhou o **controle de verbas** por marca (verbas somam, gastos subtraem e o
   saldo do ano é calculado sozinho), com a parte "Verbas" juntando todas as marcas e a planilha para baixar, e os
-  **arquivos** de cada marca (enviar, baixar e excluir). Só a Administração vê. **Precisa publicar as regras novas do
-  Firebase** (ver "Como publicar novas regras do Firestore"); até lá, essas partes mostram um aviso e o resto funciona.
+  **arquivos** de cada marca (enviar, baixar e excluir). Só a Administração vê. As regras novas do Firebase
+  foram publicadas no mesmo dia.
 - **21/12/2026**: novo campo **E-mail institucional** no cadastro dos colaboradores (opcional, porque muita gente não
   tem), na ficha ("Não tem" quando vazio), na importação (coluna "Email Corporativo" da lista oficial) e em "Baixar
   lista". Na lista de Colaboradores, o filtro "E-mail institucional" mostra quem tem e quem não tem.
