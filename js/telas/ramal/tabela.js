@@ -6,7 +6,7 @@ import { el } from '../../ui/dom.js'
 import { abrirRamalDoColaborador, abrirRamalDoSetor, tirarRamal } from './formulario.js'
 
 export const telefoneFixoComLigacao = (telefoneFixo) =>
-  telefoneFixo ? el('a', { href: `tel:+55${telefoneFixo}` }, formatarTelefoneFixo(telefoneFixo)) : ''
+  telefoneFixo ? el('a', { class: 'telefone-fixo', href: `tel:+55${telefoneFixo}` }, formatarTelefoneFixo(telefoneFixo)) : ''
 
 // dados(): { colaboradores, setores } na versão mais nova (só para as janelas do admin).
 export function tabelaDeRamais(itens, { admin = false, dados, comSetor = true } = {}) {

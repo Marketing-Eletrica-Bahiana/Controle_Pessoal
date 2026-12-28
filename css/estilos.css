@@ -3031,3 +3031,8 @@ button.checkin__sorteio:focus-visible {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Ramal: o telefone fixo não quebra no meio */
+.telefone-fixo {
+  white-space: nowrap;
+}
