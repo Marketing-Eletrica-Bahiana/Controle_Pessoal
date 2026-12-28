@@ -21,6 +21,18 @@ export const emailDoColaborador = (c) => (c.email ? el('a', { href: `mailto:${c.
 export const emailInstitucionalDoColaborador = (c) =>
   c.emailInstitucional ? el('a', { href: `mailto:${c.emailInstitucional}` }, c.emailInstitucional) : el('span', { class: 'texto-suave' }, 'Não tem')
 
+// Ramal e telefone fixo da empresa (aba Ramal). O telefone fixo abre a ligação.
+export function ramalDoColaborador(c) {
+  if (!c.ramal && !c.telefoneFixo) return el('span', { class: 'texto-suave' }, 'Não tem')
+  return el(
+    'span',
+    {},
+    c.ramal && el('strong', {}, c.ramal),
+    c.ramal && c.telefoneFixo && ' · ',
+    c.telefoneFixo && el('a', { href: `tel:+55${c.telefoneFixo}` }, formatarWhatsapp(c.telefoneFixo)),
+  )
+}
+
 export function contatosDoColaborador(c) {
   if (!c.telefone && !c.email) return el('span', { class: 'texto-suave' }, 'Sem contato cadastrado')
   return el(

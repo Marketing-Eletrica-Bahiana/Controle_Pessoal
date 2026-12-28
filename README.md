@@ -22,7 +22,8 @@ App interno da Elétrica Bahiana para organizar, num lugar só:
   nas listas (como na festa de final de ano).
 - **Listas**: listas de presença com check-in pelo celular nos treinamentos, eventos e ações
   internas, com planilha para usar no sorteador e o botão **Sorteio** para marcar quem participa ou não.
-- **Ramal**: lugar reservado para a lista de ramais, que será preenchida no futuro.
+- **Ramal**: os ramais e telefones fixos das três lojas, de cada colaborador e dos setores (Recebimento, Depósito,
+  Transporte...), com busca, filtros e planilha para baixar.
 - **Usuários** (só administração): quem pode entrar e com qual papel.
 
 Endereço: https://marketing-eletrica-bahiana.github.io/Controle_Pessoal/
@@ -168,6 +169,20 @@ contato. Ele é opcional: quem não tem fica com "Não tem" na ficha.
   branco, com aviso na prévia.
 - **Quem tem e quem não tem:** na lista de **Colaboradores**, use o filtro "E-mail institucional" (Tem ou Não tem).
   "Baixar lista" baixa o que está filtrado, com a coluna do e-mail institucional.
+
+## Ramais
+
+A aba **Ramal** mostra o ramal e o telefone fixo da empresa de cada colaborador e dos números que são do setor e não
+de uma pessoa (Recebimento, Depósito, Transporte, Financeiro...). Tocar no telefone faz a ligação pelo celular.
+
+- **Procurar:** a busca acha pelo nome, pelo ramal, pelo telefone ou pelo setor. Os filtros escolhem a loja, o setor e
+  se o ramal é de colaborador ou de setor. "Baixar lista" baixa o que está filtrado.
+- **Onde mais aparece:** na ficha do colaborador (linha "Ramal") e na página de cada setor (bloco "Ramais").
+- **Cadastrar ou corrigir (Administração):** "Ramal de colaborador" (escolha a pessoa e informe o ramal e o telefone
+  fixo) ou "Ramal de setor" (setor, nome, loja, ramal e telefone). Se o ramal ficar em branco, ele sai do final do
+  telefone fixo: (71) 3496-3159 vira o ramal 3159. O lápis da tabela corrige e a lixeira tira da lista, com
+  "Desfazer" por alguns segundos.
+- O ramal não mexe no telefone de contato do cadastro, que continua sendo o pessoal.
 
 ## Pais e mães
 
@@ -358,6 +373,10 @@ entre no GitHub com uma conta que tenha acesso à organização Marketing-Eletri
 
 A mais recente primeiro. Cada alteração entra aqui no mesmo envio em que vai para o site.
 
+- **28/12/2026**: a aba **Ramal** ganhou a lista de ramais e telefones fixos das três lojas, com busca, filtros por
+  loja, setor e tipo, cartões por loja e "Baixar lista". Os números vieram das assinaturas de e-mail de 2026 e foram
+  ligados aos colaboradores ativos (80 pessoas) e aos setores (8 ramais de setor, como Recebimento e Depósito). O ramal
+  aparece também na ficha do colaborador e na página do setor. A Administração cadastra, corrige e tira ramais.
 - **23/12/2026**: a aba **Fornecedores** ganhou o **controle de verbas** por marca (verbas somam, gastos subtraem e o
   saldo do ano é calculado sozinho), com a parte "Verbas" juntando todas as marcas e a planilha para baixar, e os
   **arquivos** de cada marca (enviar, baixar e excluir). Só a Administração vê. As regras novas do Firebase

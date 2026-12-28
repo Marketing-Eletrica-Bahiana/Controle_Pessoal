@@ -11,15 +11,16 @@ import {
 import { formatarData, hojeISO, partesDeHoje } from '../lib/datas.js'
 import { mensagemDeErro } from '../lib/erros.js'
 import { pode } from '../lib/papeis.js'
+import { linhasDosRamais } from '../lib/ramais.js'
 import { endereco } from '../lib/rotas.js'
 import { compararTexto, formatarNumero, nomeDeArquivo, plural } from '../lib/texto.js'
 import {
   abas, aviso, avisar, avisarErro, blocoDeErro, bloco, botao, botaoIcone, cabecalhoPagina, campoBusca, carregando, comOcupado,
-  confirmar, estadoVazio, etiqueta, ficha, filtroSelecao, indicadores, tabela,
+  confirmar, estadoVazio, etiqueta, ficha, filtroSelecao, indicadores, link, tabela,
 } from '../ui/componentes.js'
 import { el, trocar } from '../ui/dom.js'
 import { baixarPlanilha } from '../ui/planilha.js'
-import { contatosDoColaborador, emailDoColaborador, emailInstitucionalDoColaborador, telefoneDoColaborador } from './colaboradores/contatos.js'
+import { contatosDoColaborador, emailDoColaborador, emailInstitucionalDoColaborador, ramalDoColaborador, telefoneDoColaborador } from './colaboradores/contatos.js'
 import {
   abrirDesligamento, abrirFormularioColaborador, abrirImportacaoColaboradores, abrirImportacaoDesligados, abrirResponsaveis,
 } from './colaboradores/formularios.js'
@@ -27,6 +28,8 @@ import { blocoDeInformacoesPessoais } from './colaboradores/informacoes.js'
 import { liderancaDoSetor } from './colaboradores/lideranca.js'
 import { montarParticipacao } from './colaboradores/participacao.js'
 import { historicoDaPessoa } from './listas/historico.js'
+import { abrirRamalDoSetor } from './ramal/formulario.js'
+import { tabelaDeRamais } from './ramal/tabela.js'
 
 // Filtros ficam guardados enquanto a pessoa navega (ex.: abre uma ficha e volta).
 const filtros = { busca: '', setor: '', loja: '', lideranca: '', situacao: 'ativos', emailInstitucional: '' }
@@ -511,7 +514,27 @@ export function montar(raiz, { pessoa, params }) {
           { titulo: 'Responsáveis', icone: 'crown', classe: 'bloco--destaque' },
           liderancaDoSetor(item.lideranca) ?? el('p', { class: 'texto-suave' }, 'Ninguém definido como responsável por este setor.'),
         ),
+      !semSetor && blocoDeRamaisDoSetor(item.setor, pessoas),
       pessoas.length ? tabelaDePessoas(pessoas, { comSetor: false }) : aviso('Nenhum colaborador ativo neste setor.'),
+    )
+  }
+
+  // Ramais do setor (aba Ramal): os do próprio setor e os das pessoas dele. Some quando não há nenhum, menos para o admin.
+  function blocoDeRamaisDoSetor(setor, pessoas) {
+    const ramais = linhasDosRamais({ colaboradores: pessoas, setores: [setor] })
+    if (!ramais.length && !admin) return null
+    return bloco(
+      {
+        titulo: 'Ramais',
+        icone: 'phone',
+        acoes: [
+          admin && botao({ texto: 'Ramal de setor', icone: 'building-2', classe: 'botao--pequeno', aoClicar: () => abrirRamalDoSetor({ setorId: setor.id, dados: atuais }) }),
+          link({ texto: 'Ver todos os ramais', icone: 'phone', href: '#/ramal', classe: 'botao--pequeno' }),
+        ],
+      },
+      ramais.length
+        ? tabelaDeRamais(ramais, { admin, dados: atuais, comSetor: false })
+        : el('p', { class: 'texto-suave' }, 'Nenhum ramal neste setor ainda.'),
     )
   }
 
@@ -557,6 +580,7 @@ export function montar(raiz, { pessoa, params }) {
           ['Telefone', telefoneDoColaborador(c)],
           ['E-mail', emailDoColaborador(c)],
           ['E-mail institucional', emailInstitucionalDoColaborador(c)],
+          ['Ramal', ramalDoColaborador(c)],
           ['Pai ou mãe', c.paiOuMae || 'Não'],
           c.ativo === false && ['Desligamento', formatarData(c.desligamento)],
         ]),

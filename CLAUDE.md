@@ -85,6 +85,10 @@ fornecedores, eletricistas do CAE, listas de presença com check-in pelo celular
     adicionar mais informações para ter controle de verbas dos fornecedores durante o ano. [...] adicionar para cada
     fornecedor as verbas linkada a marca, e eu quero que cálculos de soma e subtração sejam feitos automaticamente")
     Verbas e arquivos dos fornecedores (ver "Verbas e arquivos dos fornecedores").
+28. (Feita em 28/12/2026, a pedido: "preciso de uma lista com o ramal de todas os colaboradores e setores que tem um
+    numero de telefone fixo na elétrica bahiana (salvador, lauro e aracaju) [...] faça o link com a lista atual de
+    colaboradores da elétrica bahiana e não traga os ramais de quem por ventura não esteja nesta lista. pode vincular
+    esses numeros aos respectivos colaboradores e setores no site") Aba Ramal preenchida (ver "Ramais").
 
 A pessoa autorizou fazer as etapas 2 a 6 em sequência, sem pedir aprovação entre elas, depois de
 conferida a integração da Etapa 1.
@@ -149,11 +153,13 @@ Nomes exatos (as regras dependem deles):
   ano nunca é guardado, LGPD), `admissao` (`"AAAA-MM-DD"` ou null), `paiOuMae` (`"Pai"`, `"Mãe"` ou `""`),
   `telefone` (só números com DDD, 10 ou 11), `email` (o de contato, minúsculas), `emailInstitucional` (o da empresa,
   minúsculas, `""` quando a pessoa não tem; desde 21/12/2026), `desligamento` (`"AAAA-MM-DD"` ou null),
-  `informacoesPessoais` (`{ pet, familia, sonhos, time, hobby }`, textos de até 300 letras), `ativo`, `criadoEm`,
-  `atualizadoEm`. IDs automáticos. Cadastro antigo pode não ter `paiOuMae`, `telefone`, `email`,
+  `informacoesPessoais` (`{ pet, familia, sonhos, time, hobby }`, textos de até 300 letras), `ramal` (só números, ex.
+  `"3159"`) e `telefoneFixo` (fixo da empresa, só números com DDD, 10; desde 28/12/2026, ver "Ramais"), `ativo`,
+  `criadoEm`, `atualizadoEm`. IDs automáticos. Cadastro antigo pode não ter `paiOuMae`, `telefone`, `email`,
   `emailInstitucional` e `informacoesPessoais`: o código trata como vazio e os campos aparecem quando a pessoa é salva.
 - `setores/{id}`: `nome`, `gerentes`, `coordenadores` e `supervisores` (listas de IDs de
-  colaboradores). Setor antigo pode não ter `coordenadores`: o código trata como lista vazia e o
+  colaboradores), `ramais` (lista de `{ id, nome, loja, ramal, telefoneFixo }`, os números que são do setor e não de
+  uma pessoa; desde 28/12/2026). Setor sem `ramais` é tratado como lista vazia. Setor antigo pode não ter `coordenadores`: o código trata como lista vazia e o
   campo aparece quando alguém entra nele. ID tirado do nome sem acentos (`"recursos-humanos"`),
   para a importação nunca duplicar setor.
 - `fornecedores/{id}`: `nome` (marca), `contatoNome`, `contatoEmail`, `contatoTelefone`
@@ -467,8 +473,38 @@ Telas em `js/telas/aniversariantes.js` (mês) e `js/telas/aniversariantes/` (`co
   empresa"; esse campo vem antes do `email` em `CAMPOS_DA_PLANILHA`, porque o primeiro campo escolhe a coluna antes.
 - Prévia da importação (`js/ui/importador.js`): colunas sem nenhum dado ficam de fora, e os avisos ficam junto do
   nome, para continuarem à vista nas planilhas com muitas colunas.
-- Ramal: `#/ramal` (`js/telas/ramal.js`), aba do menu para todos os papéis, por enquanto só com a tela vazia.
-  Quando a lista chegar, definir os campos pelas colunas dela e criar a coleção e a regra no Firestore.
+- Ramal: `#/ramal` (`js/telas/ramal.js`), aba do menu para todos os papéis. Ficou vazia até 28/12/2026 (ver "Ramais").
+
+## Ramais (Etapa 28)
+
+- Sem coleção nova, para não depender de publicar regras: o ramal do colaborador fica no cadastro (`ramal`,
+  `telefoneFixo`) e o do setor na lista `ramais` do setor. As regras de `colaboradores` e `setores` (admin grava) já
+  cobrem. Todas as gravações em `setores` e `colaboradores` são `update` ou `set` com `merge` (cadastro, importação,
+  responsáveis), então os campos novos não somem quando alguém edita. O `telefone` do cadastro continua sendo o pessoal.
+- Regras em `js/lib/ramais.js` (testes em `tests/ramais.test.js`): `normalizarRamal` (2 a 6 números),
+  `normalizarTelefoneFixo` (10 números, terceiro dígito de 2 a 5, aceita +55 e 0; celular dá null), `ramalDoTelefone`
+  (os 4 últimos), `validarRamalDoColaborador` e `validarRamalDoSetor` (ramal ou telefone; sem ramal, sai do final do
+  telefone; nome do ramal de setor sem repetir na mesma loja), `ramaisComAlteracao`, `ramaisSem`, `novoIdDeRamal`,
+  `linhasDosRamais` (colaboradores ativos com ramal ou telefone + ramais dos setores, por loja na ordem de `LOJAS`,
+  ramal, setor antes de pessoa e nome), `filtrarRamais` (busca por nome, setor, cargo, ramal ou telefone; loja; setor
+  sem acentos; tipo), `contarRamais`, `setoresDosRamais`, `CABECALHO_DOS_RAMAIS` e `linhaDoRamal`.
+- Gravação em `js/dados/ramais.js`: `salvarRamalDoColaborador`, `tirarRamalDoColaborador` (grava vazio),
+  `salvarRamalDoSetor` (transação; trocar o setor tira do antigo e põe no novo) e `tirarRamalDoSetor`.
+- Telas: `js/telas/ramal.js` (cartões por loja contando sem o filtro de loja, busca, filtros Loja, Setor e "Ramal de",
+  guardados ao navegar; o filtro de setor só é refeito quando a lista de setores muda; "Baixar lista" com
+  `Ramais [setor] [loja] DD-MM-AAAA.xlsx`), `js/telas/ramal/tabela.js` (`tabelaDeRamais`, também usada no bloco
+  "Ramais" da página do setor, que some quando não há ramal, menos para o admin) e `js/telas/ramal/formulario.js`
+  (janelas "Ramal de colaborador" com `campoEscolherPessoa`, que preenche os números de quem já tem, e "Ramal de
+  setor"; `tirarRamal` com confirmação e "Desfazer"). Na ficha, a linha "Ramal" (`ramalDoColaborador` em
+  `colaboradores/contatos.js`, "Não tem" quando vazio). Só o admin (`editarCadastros`) vê os botões.
+- Dados de 28/12/2026: lidos das imagens em `Desktop\Claude\Assinatura de Email 2026` (fora do repositório) e ligados
+  aos colaboradores ativos pelo e-mail e pelo nome; quem não está entre os ativos ficou de fora (desligados e a
+  Diretoria, que está em Outras pessoas). 80 colaboradores e 8 ramais de setor (Logistica: Recebimento Salvador, EB
+  Depósito, Transporte, Devolução EB e Recebimento Lauro; Financeiro: Financeiro EB, Análise de Crédito e Fiscal
+  Auxiliar EB). Gravados pelo próprio site aberto como admin (`gravarLote`). A planilha entregue à pessoa
+  (`Ramais Elétrica Bahiana.xlsx`, na mesma pasta) tem a aba "Para conferir" com os casos duvidosos (uma assinatura com
+  o fixo incompleto, que ficou sem ramal; prefixos 3426 e 3096 em Lauro; ramais diferentes da "Lista de Emails.xlsx").
+  Nomes de pessoas ficam só nessa planilha e no Firestore, nunca no repositório (é público).
 
 ## Desligados, exclusão e ordem das tabelas (Etapa 8)
 
@@ -766,5 +802,4 @@ Se a semente mudar aqui, a do outro computador continua a antiga, o que não atr
 ## Pendências
 
 - Índice de `pessoaId` para grupos de coleção (README); sem ele, o histórico lê lista por lista.
-- Lista de ramais: a aba está vazia até a lista chegar (ver "Pais e mães e Ramal").
 - Arquivos da Klavika em `fontes/` quando chegarem.
