@@ -837,10 +837,10 @@ Se a semente mudar aqui, a do outro computador continua a antiga, o que não atr
   conferidos com uma conta de verdade.
 - Regras: em 27/11/2026 a pessoa publicou no console o `firestore.rules` inteiro (com `outrasPessoas` e `sorteio`, Etapa
   22) e, em 23/12/2026, publicou de novo com `verbas` e `arquivosFornecedores` (Etapa 27; publicação confirmada por ela na
-  conversa). Em 29/12/2026 o arquivo ganhou `orcamentos` (Etapa 29): falta publicar no console. Ao mudar regra de novo, mandar o texto completo para ela colar.
+  conversa). Em 29/12/2026, publicou de novo com `orcamentos` (Etapa 29; confirmado por ela na conversa), então o console
+  e o arquivo estão iguais. Ao mudar regra de novo, mandar o texto completo para ela colar.
 
 ## Pendências
 
-- Publicar no console as regras com `orcamentos` (Etapa 29). Até lá, a aba Orçamentos só mostra o aviso.
 - Índice de `pessoaId` para grupos de coleção (README); sem ele, o histórico lê lista por lista.
 - Arquivos da Klavika em `fontes/` quando chegarem.

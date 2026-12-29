@@ -399,7 +399,8 @@ A mais recente primeiro. Cada alteração entra aqui no mesmo envio em que vai p
 
 - **29/12/2026**: nova aba **Orçamentos** (só Administração), no lugar da aba Ramal: propostas de várias empresas para
   cada pedido, com valor, prazo, arquivos, a escolhida e a economia calculada sozinha, e o **BI** para comparar os
-  orçamentos feitos, com gráficos e planilha. **Precisa publicar as regras novas do Firebase** (`firestore.rules`).
+  orçamentos feitos, com gráficos e planilha. As regras novas do Firebase foram
+  publicadas no mesmo dia.
 - **29/12/2026**: os **ramais** foram para a tabela principal de **Colaboradores** (coluna Ramal, na busca e em "Baixar
   lista"), com os ramais dos setores em cima da tabela. A aba Ramal saiu; nenhum número foi apagado.
 - **28/12/2026**: a aba **Ramal** ganhou a lista de ramais e telefones fixos das três lojas, com busca, filtros por
