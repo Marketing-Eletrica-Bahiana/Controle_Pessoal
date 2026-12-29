@@ -2,6 +2,9 @@
    transparência delas. Grade de 8px. Regras completas no CLAUDE.md. */
 
 :root {
+  /* Largura do cabeçalho, do menu e do conteúdo: a mesma nos três, para as margens ficarem alinhadas. */
+  --largura-do-site: 1600px;
+
   --marinho: #001780;
   --brilhante: #0037ff;
   --medio: #4069ff;
@@ -563,7 +566,7 @@ a {
 .cabecalho__barra,
 .menu {
   width: 100%;
-  max-width: 1280px;
+  max-width: var(--largura-do-site);
   margin: 0 auto;
   padding-left: 24px;
   padding-right: 24px;
@@ -623,13 +626,14 @@ a {
   white-space: nowrap;
 }
 
+/* As abas aparecem sempre todas: em telas menores elas se apertam (regras abaixo de 1500px e 1340px) e, se ainda não
+   couberem, passam para outra linha. No celular o menu continua numa linha só, que desliza com o dedo. */
 .menu {
   display: flex;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 4px 8px;
   padding-top: 8px;
   padding-bottom: 8px;
-  overflow-x: auto;
-  scrollbar-width: none;
 }
 
 .menu__item {
@@ -668,7 +672,7 @@ a {
 .conteudo {
   flex: 1;
   width: 100%;
-  max-width: 1280px;
+  max-width: var(--largura-do-site);
   margin: 0 auto;
   padding: 32px 24px;
 }
@@ -1082,6 +1086,19 @@ a {
   white-space: nowrap;
 }
 
+/* Dois blocos lado a lado (Dashboard): os títulos quebram a linha para a tabela caber sem cortar na lateral. */
+@media (min-width: 761px) {
+  .grade-duas .tabela th,
+  .grade-duas .tabela td {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .grade-duas .tabela th {
+    white-space: normal;
+  }
+}
+
 /* Setinhas para mudar a ordem: o título da coluna vira um botão. */
 .tabela__ordenar {
   display: inline-flex;
@@ -1093,6 +1110,7 @@ a {
   background: none;
   color: inherit;
   font: inherit;
+  text-align: left;
   cursor: pointer;
 }
 
@@ -1401,6 +1419,39 @@ a.tabela__nome:hover {
   }
 }
 
+/* Notebook: as nove abas do menu na mesma linha */
+
+@media (max-width: 1500px) {
+  .menu {
+    column-gap: 2px;
+  }
+
+  .menu__item {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+}
+
+@media (max-width: 1340px) {
+  .menu__item .icone {
+    display: none;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1340px) {
+  .grade-duas .tabela th,
+  .grade-duas .tabela td {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+}
+
+@media (max-width: 1250px) {
+  .grade-duas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* Tablet */
 
 @media (max-width: 960px) {
@@ -1475,6 +1526,16 @@ a.tabela__nome:hover {
   .cabecalho__barra {
     gap: 12px;
     padding-top: 12px;
+  }
+
+  .menu {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .menu__item .icone {
+    display: block;
   }
 
   .cabecalho__nome,

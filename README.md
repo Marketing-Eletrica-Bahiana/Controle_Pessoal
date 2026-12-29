@@ -397,6 +397,9 @@ entre no GitHub com uma conta que tenha acesso à organização Marketing-Eletri
 
 A mais recente primeiro. Cada alteração entra aqui no mesmo envio em que vai para o site.
 
+- **29/12/2026**: o site inteiro ficou **mais largo** e o menu do topo mostra **todas as abas** no computador (Orçamentos
+  aparecia cortada e Usuários ficava escondida). Em telas menores as abas se apertam e, se preciso, passam para outra
+  linha. As tabelas lado a lado do Dashboard também não cortam mais na lateral.
 - **29/12/2026**: nova aba **Orçamentos** (só Administração), no lugar da aba Ramal: propostas de várias empresas para
   cada pedido, com valor, prazo, arquivos, a escolhida e a economia calculada sozinha, e o **BI** para comparar os
   orçamentos feitos, com gráficos e planilha. As regras novas do Firebase foram

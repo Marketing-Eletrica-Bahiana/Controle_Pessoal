@@ -94,6 +94,8 @@ fornecedores, eletricistas do CAE, listas de presença com check-in pelo celular
     para Lista de colaboradores e coloque na tabela principal aparecendo cada Ramal" e "Propostas de empresas") A aba
     Ramal saiu, os ramais foram para a tabela de Colaboradores (ver "Ramais") e entrou a aba Orçamentos (ver
     "Orçamentos").
+30. (Feita em 29/12/2026, a pedido: "corrija a margem de todo site, porque a parte Orçamentos corta") Largura do site e
+    menu (ver "Largura e menu" em "Identidade visual").
 
 A pessoa autorizou fazer as etapas 2 a 6 em sequência, sem pedir aprovação entre elas, depois de
 conferida a integração da Etapa 1.
@@ -764,6 +766,11 @@ Mesma do Controle_Atividades, com variáveis no topo de `css/estilos.css`:
 - Mascotes só no login, em telas vazias e em boas-vindas; nunca no Dashboard.
 - Hashtag `#EnergiaBahiana` em Lato Black e "Mais forte por você!" no rodapé.
 - Tabelas com cabeçalho marinho e linhas alternadas em médio a 10%; no celular viram cartões.
+- Largura e menu (Etapa 30): cabeçalho, menu e conteúdo usam a mesma largura, `--largura-do-site` (1600px; era 1280px,
+  e as nove abas do admin precisam de 1467px, então Orçamentos cortava e Usuários sumia). No computador nenhuma aba pode
+  ficar escondida: até 1500px o menu aperta os espaços, até 1340px perde os ícones e, se ainda não couber (perto de 1024px),
+  quebra a linha (`flex-wrap`). No celular (até 760px) continua numa linha que desliza. Ao criar aba nova, conferir em
+  1366, 1280 e 1024px como admin. `.grade-duas` vira uma coluna em 1250px, e os títulos das tabelas dela quebram a linha.
 - Variável CSS com `url(...)` precisa de endereço completo (ver `fundoMarca`), senão o navegador
   procura a imagem dentro de `css/`.
 
