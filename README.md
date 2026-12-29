@@ -397,6 +397,8 @@ entre no GitHub com uma conta que tenha acesso à organização Marketing-Eletri
 
 A mais recente primeiro. Cada alteração entra aqui no mesmo envio em que vai para o site.
 
+- **29/12/2026**: na aba **Listas**, cada **ano** virou uma barra que **abre e fecha** com um clique. Os anos começam
+  fechados, menos quando têm lista aberta. Ao buscar ou filtrar, o que foi achado já aparece aberto.
 - **29/12/2026**: o site inteiro ficou **mais largo** e o menu do topo mostra **todas as abas** no computador (Orçamentos
   aparecia cortada e Usuários ficava escondida). Em telas menores as abas se apertam e, se preciso, passam para outra
   linha. As tabelas lado a lado do Dashboard também não cortam mais na lateral.

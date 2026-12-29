@@ -839,23 +839,51 @@ a {
 }
 
 /* Aba Listas: um bloco por ano, com o ano em destaque e a quantidade de listas. */
-.grupo-do-ano {
+/* Listas de um ano: a barra com o ano abre e fecha os cartões */
+.grupo-do-ano > summary {
   display: flex;
-  flex-direction: column;
-  gap: 16px;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 8px 24px;
+  border-radius: var(--raio);
+  background: var(--branco);
+  box-shadow: var(--sombra-cartao);
+  cursor: pointer;
+  list-style: none;
+  transition: box-shadow var(--transicao);
 }
 
-.grupo-do-ano + .grupo-do-ano {
-  margin-top: 24px;
+.grupo-do-ano > summary::-webkit-details-marker {
+  display: none;
+}
+
+.grupo-do-ano > summary:hover {
+  box-shadow: var(--sombra-cartao), 0 0 0 1px var(--medio);
+}
+
+.grupo-do-ano > .grade-cartoes {
+  margin-top: 16px;
+}
+
+.grupo-do-ano[open] + .grupo-do-ano {
+  margin-top: 16px;
 }
 
 .grupo-do-ano__titulo {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  padding-bottom: 8px;
-  border-bottom: 2px solid var(--medio-20);
   font-size: 1.75rem;
+}
+
+.grupo-do-ano__seta {
+  width: 24px;
+  height: 24px;
+  margin-left: auto;
+  color: var(--medio);
+  transition: transform var(--transicao);
+}
+
+.grupo-do-ano[open] .grupo-do-ano__seta {
+  transform: rotate(180deg);
 }
 
 .grupo-do-ano__total {

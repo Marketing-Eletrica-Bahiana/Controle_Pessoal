@@ -6,7 +6,7 @@ import { definirStatusDaLista, excluirLista, ouvirPresencas } from '../dados/lis
 import { formatarData } from '../lib/datas.js'
 import { mensagemDeErro } from '../lib/erros.js'
 import {
-  CABECALHO_SORTEIO, TODOS_OS_TIPOS, anosDasListas, cabecalhoCompleta, cabecalhoPresentes, ehListaDeAniversario, ehTreinamentoCae, filtrarListas,
+  CABECALHO_SORTEIO, TODOS_OS_TIPOS, anoComecaAberto, anosDasListas, cabecalhoCompleta, cabecalhoPresentes, ehListaDeAniversario, ehTreinamentoCae, filtrarListas,
   linhasCompleta, linhasDoSorteio, linhasPresentes, listasPorAno, nomeDoArquivoDaLista, ondeE, quandoE,
 } from '../lib/listas.js'
 import { pode } from '../lib/papeis.js'
@@ -24,6 +24,8 @@ import { abrirFormularioLista } from './listas/formulario.js'
 import { montarResumo } from './listas/resumo.js'
 
 const filtros = { busca: '', tipo: '', situacao: '', ano: '' }
+// Anos que a pessoa abriu ou fechou (ano -> true ou false), guardados enquanto ela navega.
+const anosEscolhidos = new Map()
 
 export const etiquetaDeSituacao = (lista) => (lista.status === 'aberta' ? etiqueta('Aberta', 'forte') : etiqueta('Encerrada', 'marinho'))
 
@@ -105,19 +107,29 @@ function montarVisaoGeral(raiz, { pessoa }) {
     }
     const lista = filtrarListas(dados.listas, filtros)
     const marcas = new Map(dados.fornecedores.map((f) => [f.id, f.nome]))
-    // Um bloco por ano, o mais novo primeiro, para as listas de um ano não se misturarem com as de outro.
+    // Um bloco por ano, o mais novo primeiro, para as listas de um ano não se misturarem com as de outro. Cada um abre e
+    // fecha no título; com busca ou filtro, todos vêm abertos, para mostrar o que foi achado.
+    const filtrando = Object.values(filtros).some((v) => String(v).trim())
     trocar(
       resultado,
       el('p', { class: 'texto-suave' }, plural(lista.length, 'lista', 'listas')),
       lista.length
-        ? listasPorAno(lista).map(({ ano, listas }) =>
-            el(
-              'section',
-              { class: 'grupo-do-ano', 'aria-label': `Listas de ${ano}` },
-              el('h2', { class: 'grupo-do-ano__titulo' }, ano, el('span', { class: 'grupo-do-ano__total' }, plural(listas.length, 'lista', 'listas'))),
+        ? listasPorAno(lista).map(({ ano, listas }) => {
+            const grupo = el(
+              'details',
+              { class: 'grupo-do-ano', open: filtrando || (anosEscolhidos.get(ano) ?? anoComecaAberto(listas)) },
+              el(
+                'summary',
+                // No clique, "open" ainda é o de antes.
+                { onClick: () => !filtrando && anosEscolhidos.set(ano, !grupo.open) },
+                el('h2', { class: 'grupo-do-ano__titulo' }, ano),
+                el('span', { class: 'grupo-do-ano__total' }, plural(listas.length, 'lista', 'listas')),
+                icone('chevron-down', 'grupo-do-ano__seta'),
+              ),
               el('div', { class: 'grade-cartoes' }, listas.map((l) => cartaoDaLista(l, marcas))),
-            ),
-          )
+            )
+            return grupo
+          })
         : aviso('Nenhuma lista com esses filtros.'),
     )
   }

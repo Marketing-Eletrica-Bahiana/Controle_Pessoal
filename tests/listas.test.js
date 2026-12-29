@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
   CABECALHO_COMPLETA, CABECALHO_PRESENTES, CABECALHO_SORTEIO, cabecalhoCompleta, cabecalhoPresentes, linhasDoSorteio, participaDoSorteio,
-  rotuloDoSorteio, podeEntrarNoSorteio, ehConvocado, ehTreinamentoCae, formatarCpf, temDadosDoCae, listasPorAno, LOCAIS, PAIS_E_MAES, TODAS_AS_LOJAS, colaboradoresDoGrupo, contarPresencas, ehAcaoDeEndomarketing,
+  rotuloDoSorteio, podeEntrarNoSorteio, ehConvocado, ehTreinamentoCae, formatarCpf, temDadosDoCae, anoComecaAberto, listasPorAno, LOCAIS, PAIS_E_MAES, TODAS_AS_LOJAS, colaboradoresDoGrupo, contarPresencas, ehAcaoDeEndomarketing,
   ehDaLoja, ehDoTipo, SITUACOES_DO_CHECKIN, contaComoFalta, limparObservacao, mudancaDeSituacao, situacaoDaPresenca, situacaoNoCheckin, ehListaDeAniversario, filtrarListas, fornecedorJaNaLista, funcaoDaPresenca,
   historicoDaPessoa, idDaPresenca, linhasCompleta, linhasPresentes, listasDaMarca, marcaDaPresenca, nomeComFuncao, nomeDoArquivoDaLista, ondeE,
   pessoasNaLista, presencaDeColaborador,
@@ -72,6 +72,9 @@ describe('listas: cadastro e filtros', () => {
       [['2027', ['n1']], ['2026', ['l2', 'l1']], ['2025', ['l3']], ['Sem data', ['x']]],
     )
     assert.deepEqual(listasPorAno([]), [])
+    // O ano só começa aberto quando tem lista aberta.
+    assert.equal(anoComecaAberto([{ status: 'encerrada' }, { status: 'aberta' }]), true)
+    assert.equal(anoComecaAberto([{ status: 'encerrada' }]), false)
     // Os controles de aniversariantes também são ações de endomarketing.
     const comAcoes = [...listas, { id: 'a1', nome: 'Café', tipo: 'Ação de Endomarketing', data: '2026-11-20' }, { id: 'aniv', nome: 'Aniversariantes', tipo: 'Aniversariantes do mês', data: '2026-11-01' }]
     assert.deepEqual(filtrarListas(comAcoes, { tipo: 'Ação de Endomarketing' }).map((l) => l.id), ['a1', 'aniv'])

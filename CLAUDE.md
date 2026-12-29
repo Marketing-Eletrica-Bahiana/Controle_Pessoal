@@ -96,6 +96,8 @@ fornecedores, eletricistas do CAE, listas de presença com check-in pelo celular
     "Orçamentos").
 30. (Feita em 29/12/2026, a pedido: "corrija a margem de todo site, porque a parte Orçamentos corta") Largura do site e
     menu (ver "Largura e menu" em "Identidade visual").
+31. (Feita em 29/12/2026, a pedido, com um print do bloco "2026": "eu quero que essa seja uma lista suspensa") Cada ano da
+    aba Listas abre e fecha (ver "Listas").
 
 A pessoa autorizou fazer as etapas 2 a 6 em sequência, sem pedir aprovação entre elas, depois de
 conferida a integração da Etapa 1.
@@ -299,8 +301,10 @@ Tela em `js/telas/listas.js` (visão geral e página da lista) com as partes em 
   `#/listas/{id}/checkin`, `/convocados` e `/resumo`.
 - Visão geral separada por ano (17/12/2026, a pedido: "separe por ano, senão vai ficar as listas de 2027 juntas da de
   2026"): `listasPorAno` (`js/lib/listas.js`, com teste) agrupa o resultado de `filtrarListas`, o ano mais novo
-  primeiro e "Sem data" no fim; cada ano é uma `section.grupo-do-ano` com o título (ano e quantidade) e a sua
-  `.grade-cartoes`. O título do cartão passou a `h3` (o do ano é o `h2`). O filtro "Ano" continua igual.
+  primeiro e "Sem data" no fim; cada ano é um `details.grupo-do-ano` (Etapa 31) com a barra (ano, quantidade e seta) e a
+  sua `.grade-cartoes`. Começa fechado, menos o ano com lista aberta (`anoComecaAberto`, com teste; decisão minha, para o
+  check-in não ficar escondido); com busca ou filtro, todos vêm abertos. O que a pessoa abriu ou fechou fica em
+  `anosEscolhidos` enquanto ela navega. O título do cartão é `h3` (o do ano é o `h2`). O filtro "Ano" continua igual.
 - Tipos: Treinamento CAE, Treinamento Comercial, Evento, Ação de Endomarketing, Outro (os dois de
   aniversário entram na Etapa 5). "Outro local" pede o local.
 - Loja da lista (`LOCAIS` em `js/lib/listas.js`): as três lojas, "Todas as lojas" (`TODAS_AS_LOJAS`, Etapa 15, a pedido,

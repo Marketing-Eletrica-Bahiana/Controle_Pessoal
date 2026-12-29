@@ -125,6 +125,10 @@ export function listasPorAno(listas) {
     .map(([ano, doAno]) => ({ ano, listas: doAno }))
 }
 
+// Cada ano abre e fecha na visão geral (29/12/2026). Começa fechado, menos quando tem lista aberta: o check-in não pode
+// ficar escondido.
+export const anoComecaAberto = (listas) => listas.some((l) => l.status === 'aberta')
+
 export const ondeE = (lista) =>
   lista.loja === OUTRO_LOCAL ? lista.local || OUTRO_LOCAL : [lista.loja, lista.local].filter(Boolean).join(' · ')
 
