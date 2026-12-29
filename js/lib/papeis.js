@@ -17,7 +17,7 @@ export const ABAS = [
   { id: 'eletricistas', rotulo: 'Eletricistas do CAE', icone: 'zap' },
   { id: 'outras-pessoas', rotulo: 'Outras pessoas', icone: 'briefcase' },
   { id: 'listas', rotulo: 'Listas', icone: 'clipboard-list' },
-  { id: 'ramal', rotulo: 'Ramal', icone: 'phone' },
+  { id: 'orcamentos', rotulo: 'Orçamentos', icone: 'calculator', soAdmin: true },
   { id: 'usuarios', rotulo: 'Usuários', icone: 'user-cog', soAdmin: true },
 ]
 
@@ -37,6 +37,7 @@ const PERMISSOES = {
   fazerCheckin: TODOS,
   baixarListas: TODOS,
   verVerbas: ADMIN,
+  verOrcamentos: ADMIN,
 }
 
 export const pode = (pessoa, acao) => Boolean(PERMISSOES[acao]?.(pessoa?.papel))

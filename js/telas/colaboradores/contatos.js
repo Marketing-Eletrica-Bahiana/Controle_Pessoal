@@ -1,5 +1,6 @@
-// Contatos de um colaborador, usados na parte "Pais e mães" e na ficha.
+// Contatos de um colaborador, usados na lista geral, na parte "Pais e mães" e na ficha.
 import { formatarWhatsapp, linkDoWhatsapp } from '../../lib/contato.js'
+import { temRamal } from '../../lib/ramais.js'
 import { el, icone } from '../../ui/dom.js'
 
 // Celular (11 números) abre a conversa no WhatsApp; telefone fixo abre a ligação.
@@ -21,16 +22,13 @@ export const emailDoColaborador = (c) => (c.email ? el('a', { href: `mailto:${c.
 export const emailInstitucionalDoColaborador = (c) =>
   c.emailInstitucional ? el('a', { href: `mailto:${c.emailInstitucional}` }, c.emailInstitucional) : el('span', { class: 'texto-suave' }, 'Não tem')
 
-// Ramal e telefone fixo da empresa (aba Ramal). O telefone fixo abre a ligação.
-export function ramalDoColaborador(c) {
-  if (!c.ramal && !c.telefoneFixo) return el('span', { class: 'texto-suave' }, 'Não tem')
-  return el(
-    'span',
-    {},
-    c.ramal && el('strong', {}, c.ramal),
-    c.ramal && c.telefoneFixo && ' · ',
-    c.telefoneFixo && el('a', { href: `tel:+55${c.telefoneFixo}` }, formatarWhatsapp(c.telefoneFixo)),
-  )
+// Ramal e telefone fixo da empresa: na tabela, um embaixo do outro; na ficha, na mesma linha. O telefone abre a ligação.
+export const telefoneFixoComLigacao = (telefoneFixo) =>
+  telefoneFixo ? el('a', { class: 'telefone-fixo', href: `tel:+55${telefoneFixo}` }, formatarWhatsapp(telefoneFixo)) : ''
+
+export function ramalDoColaborador(c, { classe } = {}) {
+  if (!temRamal(c)) return el('span', { class: 'texto-suave' }, 'Sem ramal')
+  return el('span', { class: ['ramal', classe] }, c.ramal && el('strong', {}, c.ramal), telefoneFixoComLigacao(c.telefoneFixo))
 }
 
 export function contatosDoColaborador(c) {

@@ -4,7 +4,8 @@ App interno da Elétrica Bahiana para organizar, num lugar só:
 
 - **Dashboard** (tela inicial): números gerais, listas abertas, aniversariantes do mês, setores,
   participação das marcas, presença nos treinamentos do CAE e do Comercial e nas ações de endomarketing e eventos.
-- **Colaboradores**: quem trabalha em cada setor e loja, com gerentes, coordenadores e supervisores.
+- **Colaboradores**: quem trabalha em cada setor e loja, com gerentes, coordenadores e supervisores, e o **ramal** de
+  cada pessoa.
   A parte **Pais e mães** mostra quem é pai ou mãe na empresa, com os contatos, e a parte **Desligados**
   mostra quem saiu, com a data de desligamento. A ficha de cada pessoa tem as **Informações Pessoais** (pet,
   família, sonhos, time e hobby) para as ações internas, e a parte **Participação** mostra o ranking de quem mais
@@ -22,8 +23,8 @@ App interno da Elétrica Bahiana para organizar, num lugar só:
   nas listas (como na festa de final de ano).
 - **Listas**: listas de presença com check-in pelo celular nos treinamentos, eventos e ações
   internas, com planilha para usar no sorteador e o botão **Sorteio** para marcar quem participa ou não.
-- **Ramal**: os ramais e telefones fixos das três lojas, de cada colaborador e dos setores (Recebimento, Depósito,
-  Transporte...), com busca, filtros e planilha para baixar.
+- **Orçamentos** (só administração): o que foi pedido para gráficas, buffets, brindes e outras empresas, com as
+  propostas de cada uma, os arquivos e o **BI**, que compara os valores.
 - **Usuários** (só administração): quem pode entrar e com qual papel.
 
 Endereço: https://marketing-eletrica-bahiana.github.io/Controle_Pessoal/
@@ -172,17 +173,40 @@ contato. Ele é opcional: quem não tem fica com "Não tem" na ficha.
 
 ## Ramais
 
-A aba **Ramal** mostra o ramal e o telefone fixo da empresa de cada colaborador e dos números que são do setor e não
-de uma pessoa (Recebimento, Depósito, Transporte, Financeiro...). Tocar no telefone faz a ligação pelo celular.
+Em **Colaboradores**, a coluna **Ramal** mostra o ramal e o telefone fixo da empresa de cada pessoa. Tocar no telefone
+faz a ligação pelo celular. Os números que são do setor e não de uma pessoa (Recebimento, Depósito, Transporte,
+Financeiro...) ficam em **Ramais dos setores**, em cima da tabela: um toque abre.
 
-- **Procurar:** a busca acha pelo nome, pelo ramal, pelo telefone ou pelo setor. Os filtros escolhem a loja, o setor e
-  se o ramal é de colaborador ou de setor. "Baixar lista" baixa o que está filtrado.
-- **Onde mais aparece:** na ficha do colaborador (linha "Ramal") e na página de cada setor (bloco "Ramais").
-- **Cadastrar ou corrigir (Administração):** "Ramal de colaborador" (escolha a pessoa e informe o ramal e o telefone
-  fixo) ou "Ramal de setor" (setor, nome, loja, ramal e telefone). Se o ramal ficar em branco, ele sai do final do
-  telefone fixo: (71) 3496-3159 vira o ramal 3159. O lápis da tabela corrige e a lixeira tira da lista, com
-  "Desfazer" por alguns segundos.
+- **Procurar:** a busca de Colaboradores acha pelo nome, pelo ramal ou pelo telefone fixo, também nos ramais dos
+  setores. Os filtros de setor e loja valem para os dois.
+- **Baixar lista:** a planilha tem as colunas Ramal e Telefone fixo e, na segunda aba, os ramais dos setores.
+- **Onde mais aparece:** na ficha do colaborador (linha "Ramal") e na página de cada setor.
+- **Cadastrar ou corrigir (Administração):** o ícone de telefone na linha da pessoa (ou o botão "Ramal" na ficha), e
+  "Ramal de setor" dentro de Ramais dos setores ou na página do setor. Se o ramal ficar em branco, ele sai do final do
+  telefone fixo: (71) 3496-3159 vira o ramal 3159. "Tirar ramal" pede confirmação e tem "Desfazer" por alguns segundos.
 - O ramal não mexe no telefone de contato do cadastro, que continua sendo o pessoal.
+
+## Orçamentos
+
+Só a Administração vê esta aba. Cada orçamento é uma coisa que se quer comprar ou contratar (camisas, buffet, banner...)
+e junta as propostas das empresas que responderam.
+
+1. **Novo orçamento:** o que está sendo orçado, a categoria, a data do pedido e, se quiser, uma observação.
+2. **Adicionar proposta:** uma para cada empresa, com o valor total, o prazo, o pagamento e os arquivos dela. Use sempre
+   o mesmo nome para a mesma empresa (o campo sugere os que já existem), para o BI somar certo.
+3. **Escolher:** marca a proposta que ganhou. O orçamento passa de "Em aberto" para "Decidido". "Desfazer" volta atrás.
+
+O site calcula sozinho a mais barata, quanto cada uma custa acima dela e a economia (a proposta mais cara menos a
+escolhida).
+
+**Arquivos.** O clipe na linha da empresa guarda o arquivo da proposta dela; "Enviar arquivos", embaixo, guarda o que é do
+orçamento inteiro. Valem os mesmos tipos e limites dos arquivos dos fornecedores: até 10 MB cada e 700 MB no total,
+somando fornecedores e orçamentos.
+
+**BI.** Em **Orçamentos > BI**, escolha o ano (ou todos) e a categoria. Aparecem o total contratado, a economia, quanto se
+pagou acima da menor proposta, o gráfico que compara a mais barata, a escolhida e a mais cara, o contratado por categoria
+e por mês, e a tabela das empresas (quantas propostas, quantas vezes foi a mais barata e quanto foi contratado). **Baixar
+planilha** leva tudo em três abas: Orçamentos, Propostas e Empresas.
 
 ## Pais e mães
 
@@ -373,6 +397,11 @@ entre no GitHub com uma conta que tenha acesso à organização Marketing-Eletri
 
 A mais recente primeiro. Cada alteração entra aqui no mesmo envio em que vai para o site.
 
+- **29/12/2026**: nova aba **Orçamentos** (só Administração), no lugar da aba Ramal: propostas de várias empresas para
+  cada pedido, com valor, prazo, arquivos, a escolhida e a economia calculada sozinha, e o **BI** para comparar os
+  orçamentos feitos, com gráficos e planilha. **Precisa publicar as regras novas do Firebase** (`firestore.rules`).
+- **29/12/2026**: os **ramais** foram para a tabela principal de **Colaboradores** (coluna Ramal, na busca e em "Baixar
+  lista"), com os ramais dos setores em cima da tabela. A aba Ramal saiu; nenhum número foi apagado.
 - **28/12/2026**: a aba **Ramal** ganhou a lista de ramais e telefones fixos das três lojas, com busca, filtros por
   loja, setor e tipo, cartões por loja e "Baixar lista". Os números vieram das assinaturas de e-mail de 2026 e foram
   ligados aos colaboradores ativos (80 pessoas) e aos setores (8 ramais de setor, como Recebimento e Depósito). O ramal

@@ -233,14 +233,15 @@ describe('colaboradores: lista e setores', () => {
 
   it('exporta a lista com aniversário sem ano', () => {
     assert.equal(CABECALHO_DA_LISTA[0], 'Nome')
-    assert.deepEqual(linhaDaLista({ nome: 'A', setor: 'B', loja: 'Aracaju', cargo: '', lideranca: '', nascimentoDia: 5, nascimentoMes: 3, admissao: '2020-03-01', ativo: true }), ['A', 'B', 'Aracaju', '', '', '05/03', '01/03/2020', '', '', '', '', 'Ativo'])
+    assert.deepEqual(linhaDaLista({ nome: 'A', setor: 'B', loja: 'Aracaju', cargo: '', lideranca: '', nascimentoDia: 5, nascimentoMes: 3, admissao: '2020-03-01', ramal: '8100', telefoneFixo: '7930268100', ativo: true }), ['A', 'B', 'Aracaju', '', '', '05/03', '01/03/2020', '', '', '', '', '8100', '(79) 3026-8100', 'Ativo'])
   })
 
   it('a planilha baixada volta na importação com os contatos (pai ou mãe só pela lista oficial)', () => {
-    const c = { id: 'v1', nome: 'Vítor Vendedor', setor: 'Comercial', loja: 'Aracaju', paiOuMae: 'Pai', telefone: '71999998888', email: 'vitor@exemplo.com', emailInstitucional: 'vitor@empresa.exemplo.com', ativo: true }
+    const c = { id: 'v1', nome: 'Vítor Vendedor', setor: 'Comercial', loja: 'Aracaju', paiOuMae: 'Pai', telefone: '71999998888', email: 'vitor@exemplo.com', emailInstitucional: 'vitor@empresa.exemplo.com', ramal: '8100', telefoneFixo: '7930268100', ativo: true }
     assert.equal(CABECALHO_DA_LISTA.length, linhaDaLista(c).length)
     const linhas = [CABECALHO_DA_LISTA, linhaDaLista(c)]
     const mapa = sugerirMapeamento(linhas[0], CAMPOS_DA_PLANILHA)
+    assert.equal(CABECALHO_DA_LISTA[mapa.telefone], 'Telefone', 'o telefone fixo da empresa não entra no lugar do contato')
     const previa = prepararImportacao({ registros: extrairRegistros(linhas, 0, mapa), colaboradores, setores })
     const { paiOuMae, telefone, email, emailInstitucional } = previa.itens[0].dados
     assert.deepEqual({ paiOuMae, telefone, email, emailInstitucional }, { paiOuMae: undefined, telefone: '71999998888', email: 'vitor@exemplo.com', emailInstitucional: 'vitor@empresa.exemplo.com' })

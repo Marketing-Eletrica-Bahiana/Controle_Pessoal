@@ -1,4 +1,4 @@
-// Regras dos arquivos dos fornecedores (23/12/2026). O Firebase Storage exige plano pago, então o arquivo vai em
+// Regras dos arquivos dos fornecedores (23/12/2026) e dos orçamentos (29/12/2026). O Firebase Storage exige plano pago, então o arquivo vai em
 // pedaços para o próprio Firestore, que aceita no máximo 1 MB por documento e guarda 1 GB no plano gratuito. O limite
 // total fica bem abaixo disso: se o banco enchesse, o check-in também pararia de gravar.
 import { compararTexto, limparEspacos } from './texto.js'
@@ -44,7 +44,7 @@ export function problemaDoArquivo(arquivo, { guardado = 0 } = {}) {
   if (!TIPOS[extensaoDe(nome)]) return `${nome || 'Esse arquivo'}: esse tipo não é aceito. Use PDF, imagem, Word, Excel, PowerPoint, XML ou ZIP.`
   if (!arquivo.size) return `${nome}: o arquivo está vazio.`
   if (arquivo.size > LIMITE_POR_ARQUIVO) return `${nome} tem ${formatarTamanho(arquivo.size)}. O limite é ${formatarTamanho(LIMITE_POR_ARQUIVO)} por arquivo.`
-  if (guardado + arquivo.size > LIMITE_DE_TODOS) return `Não cabe mais: os arquivos dos fornecedores já ocupam ${formatarTamanho(guardado)} de ${formatarTamanho(LIMITE_DE_TODOS)}. Exclua os que não usa mais.`
+  if (guardado + arquivo.size > LIMITE_DE_TODOS) return `Não cabe mais: os arquivos guardados já ocupam ${formatarTamanho(guardado)} de ${formatarTamanho(LIMITE_DE_TODOS)}. Exclua os que não usa mais.`
   return ''
 }
 
@@ -68,8 +68,8 @@ export function juntarPartes(partes, tamanho) {
   return conteudo
 }
 
-// Os da marca, do mais novo para o mais antigo.
-export const arquivosDaMarca = (arquivos, fornecedorId) =>
+// Os de um destino ({ fornecedorId }, { orcamentoId } ou { orcamentoId, propostaId }), do mais novo para o mais antigo.
+export const arquivosDe = (arquivos, destino) =>
   (arquivos ?? [])
-    .filter((a) => a.fornecedorId === fornecedorId)
+    .filter((a) => Object.entries(destino).every(([campo, valor]) => a[campo] === valor))
     .sort((a, b) => (b.criadoEm?.getTime?.() ?? 0) - (a.criadoEm?.getTime?.() ?? 0) || compararTexto(a.nome, b.nome))

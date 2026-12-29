@@ -1,5 +1,6 @@
-// Gráficos leves com Chart.js (carregado do CDN só no Dashboard), só com as cores da paleta.
+// Gráficos leves com Chart.js (carregado do CDN só no Dashboard e nos Orçamentos), só com as cores da paleta.
 import { erroDoApp } from '../lib/erros.js'
+import { formatarReais } from '../lib/verbas.js'
 import { el } from './dom.js'
 
 let chart = null
@@ -32,7 +33,10 @@ const reduzido = () => window.matchMedia('(prefers-reduced-motion: reduce)').mat
 
 const cortar = (texto, limite = 26) => (texto.length > limite ? `${texto.slice(0, limite - 1)}…` : texto)
 
-// Devolve { no, destruir }. configuracao: { tipo: 'barras' | 'barrasDeitadas', rotulos, series: [{ nome, valores, cor }], porcentagem }
+const reaisInteiros = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })
+
+// Devolve { no, destruir }. configuracao: { tipo: 'barras' | 'barrasDeitadas', rotulos, series: [{ nome, valores, cor }],
+// porcentagem, dinheiro }. cor: uma para a série ou uma lista, uma por barra. dinheiro: valores em centavos.
 export function grafico({ titulo, altura = 280, configuracao }) {
   const tela = el('canvas', { role: 'img', 'aria-label': titulo })
   const no = el('figure', { class: 'grafico' }, el('figcaption', {}, titulo), el('div', { class: 'grafico__area', style: { height: `${altura}px` } }, tela))
@@ -42,10 +46,11 @@ export function grafico({ titulo, altura = 280, configuracao }) {
     .then((Chart) => {
       if (destruido) return
       const deitado = configuracao.tipo === 'barrasDeitadas'
+      const valorEscrito = (v) => (configuracao.dinheiro ? formatarReais(Math.round(v * 100)) : `${v}${configuracao.porcentagem ? '%' : ''}`)
       const eixoDeValor = {
         beginAtZero: true,
         max: configuracao.porcentagem ? 100 : undefined,
-        ticks: { precision: 0, callback: (v) => (configuracao.porcentagem ? `${v}%` : v) },
+        ticks: { precision: 0, ...(configuracao.dinheiro && { maxTicksLimit: 6, maxRotation: 0 }), callback: (v) => (configuracao.porcentagem ? `${v}%` : configuracao.dinheiro ? reaisInteiros.format(v) : v) },
         grid: { color: 'rgba(0, 23, 128, 0.1)' },
       }
       const eixoDeRotulo = {
@@ -56,7 +61,7 @@ export function grafico({ titulo, altura = 280, configuracao }) {
         type: 'bar',
         data: {
           labels: configuracao.rotulos,
-          datasets: configuracao.series.map((s) => ({ label: s.nome, data: s.valores, backgroundColor: s.cor, borderRadius: 4, maxBarThickness: 36 })),
+          datasets: configuracao.series.map((s) => ({ label: s.nome, data: configuracao.dinheiro ? s.valores.map((v) => (v === null ? null : v / 100)) : s.valores, backgroundColor: s.cor, borderRadius: 4, maxBarThickness: 36 })),
         },
         options: {
           indexAxis: deitado ? 'y' : 'x',
@@ -65,7 +70,7 @@ export function grafico({ titulo, altura = 280, configuracao }) {
           animation: reduzido() ? false : { duration: 400 },
           plugins: {
             legend: { display: configuracao.series.length > 1, labels: { boxWidth: 14 } },
-            tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${c.parsed[deitado ? 'x' : 'y']}${configuracao.porcentagem ? '%' : ''}` } },
+            tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${valorEscrito(c.parsed[deitado ? 'x' : 'y'])}` } },
           },
           scales: deitado ? { x: eixoDeValor, y: eixoDeRotulo } : { x: eixoDeRotulo, y: eixoDeValor },
         },

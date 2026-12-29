@@ -1,7 +1,7 @@
 # Controle Pessoal | Elétrica Bahiana (EB)
 
 App interno com colaboradores (inclusive pais e mães, com contatos), setores, aniversariantes,
-fornecedores, eletricistas do CAE, listas de presença com check-in pelo celular e ramais. Explicação para quem usa no `README.md`.
+fornecedores, eletricistas do CAE, listas de presença com check-in pelo celular, ramais e orçamentos. Explicação para quem usa no `README.md`.
 
 - Repositório (público): https://github.com/Marketing-Eletrica-Bahiana/Controle_Pessoal
 - Endereço publicado: https://marketing-eletrica-bahiana.github.io/Controle_Pessoal/
@@ -89,6 +89,11 @@ fornecedores, eletricistas do CAE, listas de presença com check-in pelo celular
     numero de telefone fixo na elétrica bahiana (salvador, lauro e aracaju) [...] faça o link com a lista atual de
     colaboradores da elétrica bahiana e não traga os ramais de quem por ventura não esteja nesta lista. pode vincular
     esses numeros aos respectivos colaboradores e setores no site") Aba Ramal preenchida (ver "Ramais").
+29. (Feita em 29/12/2026, a pedido: "essa parte de Ramal, eu quero que você remova e mude para 'Orçamentos'. E também me
+    dê a opção de subir arquivos, e também a parte de BI para comparar orçamentos feitos"; perguntado, respondeu "levar
+    para Lista de colaboradores e coloque na tabela principal aparecendo cada Ramal" e "Propostas de empresas") A aba
+    Ramal saiu, os ramais foram para a tabela de Colaboradores (ver "Ramais") e entrou a aba Orçamentos (ver
+    "Orçamentos").
 
 A pessoa autorizou fazer as etapas 2 a 6 em sequência, sem pedir aprovação entre elas, depois de
 conferida a integração da Etapa 1.
@@ -99,7 +104,7 @@ conferida a integração da Etapa 1.
 - Bibliotecas por CDN, declaradas no import map de `index.html`:
   - Firebase 13.1.0 (gstatic): `firebase/app`, `firebase/auth`, `firebase/firestore`.
   - SheetJS 0.20.3 (`https://cdn.sheetjs.com/`), como `xlsx`, carregado só quando precisa.
-  - Chart.js 4.6.1 (jsDelivr), como `chart.js`, carregado só no Dashboard.
+  - Chart.js 4.6.1 (jsDelivr), como `chart.js`, carregado só no Dashboard e nos Orçamentos.
 - Ícones Lucide gerados em `js/ui/icones.js` (só os usados; ver o comentário do arquivo).
 - Testes com o executor do próprio Node 24 (`npm test`), sem pacotes, para `js/lib/`.
 - Publicação por GitHub Actions (`.github/workflows/publicar.yml`): roda os testes, copia
@@ -170,7 +175,11 @@ Nomes exatos (as regras dependem deles):
   antiga não tem `pessoas`: o código trata como lista vazia.
 - `verbas/{id}` (Etapa 27, só admin lê e grava): `fornecedorId`, `tipo` (`"verba"` ou `"gasto"`), `valor` (centavos,
   número inteiro, sempre positivo), `data` (`"AAAA-MM-DD"`), `descricao`, `criadoPor` (nome), `criadoEm`, `atualizadoEm`.
-- `arquivosFornecedores/{id}` (Etapa 27, só admin lê e grava): `fornecedorId`, `nome`, `tamanho` (bytes), `partes`
+- `orcamentos/{id}` (Etapa 29, só admin lê e grava): `nome`, `categoria` (de `CATEGORIAS_DE_ORCAMENTO`), `data`
+  (`"AAAA-MM-DD"`), `observacao`, `propostas` (lista de `{ id, empresa, valor em centavos, prazo, pagamento, observacao }`),
+  `escolhida` (id da proposta ou `""`), `criadoPor` (nome), `criadoEm`, `atualizadoEm`.
+- `arquivosFornecedores/{id}` (Etapa 27, só admin lê e grava; desde a Etapa 29 guarda também os dos orçamentos):
+  `fornecedorId` ou `orcamentoId` com `propostaId` (`""` = do orçamento inteiro), `nome`, `tamanho` (bytes), `partes`
   (quantas), `pronto` (só `true` depois da última parte), `enviadoPor` (nome), `criadoEm`. O conteúdo fica em
   `arquivosFornecedores/{id}/partes/{0000, 0001...}`, campo `dados` (Bytes, até 900 KB).
 - `eletricistas/{id}`: `nome`, `whatsapp` (só números com DDD, 10 ou 11), `vendedorId`,
@@ -473,10 +482,20 @@ Telas em `js/telas/aniversariantes.js` (mês) e `js/telas/aniversariantes/` (`co
   empresa"; esse campo vem antes do `email` em `CAMPOS_DA_PLANILHA`, porque o primeiro campo escolhe a coluna antes.
 - Prévia da importação (`js/ui/importador.js`): colunas sem nenhum dado ficam de fora, e os avisos ficam junto do
   nome, para continuarem à vista nas planilhas com muitas colunas.
-- Ramal: `#/ramal` (`js/telas/ramal.js`), aba do menu para todos os papéis. Ficou vazia até 28/12/2026 (ver "Ramais").
+- Ramal: era a aba `#/ramal` até 29/12/2026 (ver "Ramais").
 
-## Ramais (Etapa 28)
+## Ramais (Etapas 28 e 29)
 
+- Desde 29/12/2026 (Etapa 29) não há aba Ramal: a coluna "Ramal" fica em `tabelaDePessoas` (`js/telas/colaboradores.js`:
+  "Todos" e página do setor), com `ramalDoColaborador` (`colaboradores/contatos.js`; "Sem ramal" quando vazio). A busca de
+  "Todos" acha também ramal e telefone fixo (`filtrarColaboradores`); "Baixar lista" ganhou Ramal e Telefone fixo (antes
+  de Situação; a importação ignora as duas) e a segunda aba "Ramais dos setores". O endereço `#/ramal` leva para
+  `#/colaboradores` (`js/app.js`).
+- Os números do setor (que não são de ninguém) ficam em "Ramais dos setores", um `details.recolhido` em cima da tabela,
+  que segue a busca e os filtros de setor e loja e abre sozinho quando a busca acha algum (`ramaisNaLista`), e na página
+  do setor ("Ramais do setor", `blocoDeRamaisDoSetor`).
+- Só o admin edita: ícone `phone` na linha e botão "Ramal" na ficha (`abrirRamalDoColaborador(colaborador)`, com "Tirar
+  ramal" quando já tem) e "Ramal de setor".
 - Sem coleção nova, para não depender de publicar regras: o ramal do colaborador fica no cadastro (`ramal`,
   `telefoneFixo`) e o do setor na lista `ramais` do setor. As regras de `colaboradores` e `setores` (admin grava) já
   cobrem. Todas as gravações em `setores` e `colaboradores` são `update` ou `set` com `merge` (cadastro, importação,
@@ -485,18 +504,13 @@ Telas em `js/telas/aniversariantes.js` (mês) e `js/telas/aniversariantes/` (`co
   `normalizarTelefoneFixo` (10 números, terceiro dígito de 2 a 5, aceita +55 e 0; celular dá null), `ramalDoTelefone`
   (os 4 últimos), `validarRamalDoColaborador` e `validarRamalDoSetor` (ramal ou telefone; sem ramal, sai do final do
   telefone; nome do ramal de setor sem repetir na mesma loja), `ramaisComAlteracao`, `ramaisSem`, `novoIdDeRamal`,
-  `linhasDosRamais` (colaboradores ativos com ramal ou telefone + ramais dos setores, por loja na ordem de `LOJAS`,
-  ramal, setor antes de pessoa e nome), `filtrarRamais` (busca por nome, setor, cargo, ramal ou telefone; loja; setor
-  sem acentos; tipo), `contarRamais`, `setoresDosRamais`, `CABECALHO_DOS_RAMAIS` e `linhaDoRamal`.
+  `ramaisDosSetores` (uma linha por ramal guardado nos setores, por loja na ordem de `LOJAS`, ramal e nome),
+  `filtrarRamais` (busca por nome, setor, ramal ou telefone; loja; setor sem acentos), `CABECALHO_DOS_RAMAIS` e
+  `linhaDoRamal`.
 - Gravação em `js/dados/ramais.js`: `salvarRamalDoColaborador`, `tirarRamalDoColaborador` (grava vazio),
   `salvarRamalDoSetor` (transação; trocar o setor tira do antigo e põe no novo) e `tirarRamalDoSetor`.
-- Telas: `js/telas/ramal.js` (cartões por loja contando sem o filtro de loja, busca, filtros Loja, Setor e "Ramal de",
-  guardados ao navegar; o filtro de setor só é refeito quando a lista de setores muda; "Baixar lista" com
-  `Ramais [setor] [loja] DD-MM-AAAA.xlsx`), `js/telas/ramal/tabela.js` (`tabelaDeRamais`, também usada no bloco
-  "Ramais" da página do setor, que some quando não há ramal, menos para o admin) e `js/telas/ramal/formulario.js`
-  (janelas "Ramal de colaborador" com `campoEscolherPessoa`, que preenche os números de quem já tem, e "Ramal de
-  setor"; `tirarRamal` com confirmação e "Desfazer"). Na ficha, a linha "Ramal" (`ramalDoColaborador` em
-  `colaboradores/contatos.js`, "Não tem" quando vazio). Só o admin (`editarCadastros`) vê os botões.
+- Telas: `js/telas/ramal/tabela.js` (`tabelaDeRamais`, dos ramais de setor) e `js/telas/ramal/formulario.js` (janelas e
+  `tirarRamal`, com confirmação e "Desfazer").
 - Dados de 28/12/2026: lidos das imagens em `Desktop\Claude\Assinatura de Email 2026` (fora do repositório) e ligados
   aos colaboradores ativos pelo e-mail e pelo nome; quem não está entre os ativos ficou de fora (desligados e a
   Diretoria, que está em Outras pessoas). 80 colaboradores e 8 ramais de setor (Logistica: Recebimento Salvador, EB
@@ -582,13 +596,39 @@ Pedido: na ficha do fornecedor, adicionar palestrante, representante ou convidad
 - `#/fornecedores/verbas`: total geral, tabela por marca (`resumoPorMarca`: ativas sempre, desativadas só com
   lançamento) e "Baixar planilha" (abas Resumo e Lançamentos). `abas` "Marcas" / "Verbas" só para admin.
 - Arquivos: o Firebase Storage não está ligado (exige o plano pago Blaze), então o conteúdo fica no próprio Firestore,
-  em partes. Regras em `js/lib/arquivos.js` (com testes), gravação em `js/dados/arquivosFornecedores.js`, tela em
-  `js/telas/fornecedores/arquivos.js`. Limites: 10 MB por arquivo e 700 MB no total (`LIMITE_DE_TODOS`), porque o plano
+  em partes. Regras em `js/lib/arquivos.js` (com testes), gravação em `js/dados/arquivos.js`, tela em
+  `js/telas/arquivos.js` (as duas também dos orçamentos, Etapa 29). Limites: 10 MB por arquivo e 700 MB no total (`LIMITE_DE_TODOS`), porque o plano
   gratuito tem 1 GB e, cheio, pararia até o check-in. Envio: documento com `pronto: false`, partes, `pronto: true`; se
   falhar, apaga o que subiu. O arquivo é sempre baixado, nunca aberto dentro do site, e HTML e SVG não são aceitos.
 - A ficha é redesenhada a cada mudança: o andamento do envio fica em `fixos.envio`, que sobrevive aos desenhos.
 - `verbas` e `arquivosFornecedores` são fontes opcionais: sem as regras novas, os blocos mostram `avisoDasRegras` e o
   resto da aba funciona. Demonstração: `?semRegra=verbas,arquivosFornecedores`.
+
+## Orçamentos (Etapa 29)
+
+- Só admin (permissão `verOrcamentos`, aba com `soAdmin` e regras do Firestore; decisão minha, por serem valores
+  comerciais, como as verbas). Endereços: `#/orcamentos`, `#/orcamentos/bi` e `#/orcamentos/{id}`. Telas em
+  `js/telas/orcamentos.js` (lista e troca de partes) e `js/telas/orcamentos/` (`ficha.js`, `formularios.js`, `bi.js`);
+  regras em `js/lib/orcamentos.js` (testes em `tests/orcamentos.test.js`); gravação em `js/dados/orcamentos.js`.
+- As propostas ficam no próprio documento (como as pessoas da marca), gravadas em transação. Nada calculado é guardado:
+  `analisar(o)` dá as propostas da mais barata para a mais cara (`acima`, `acimaPorCento`), a diferença, a escolhida e a
+  economia (a mais cara menos a escolhida; null sem escolha ou com uma proposta só). Valores em centavos, com
+  `problemaDoValor` e `problemaDaData` de `js/lib/verbas.js`.
+- Situação: "Decidido" quando há proposta escolhida, senão "Em aberto". Tirar a proposta escolhida volta para em aberto.
+- Empresa é texto livre com sugestões (`empresasConhecidas`: marcas de Fornecedores e empresas já usadas); no BI, a mesma
+  empresa é juntada sem diferenciar maiúsculas e acentos (`resumoPorEmpresa`). Não é ligada ao cadastro de Fornecedores.
+- Arquivos: peça comum com os fornecedores (`js/telas/arquivos.js`: `blocoDeArquivos`, `enviarArquivos`,
+  `baixarArquivo`, `entradaDeArquivos`; `js/dados/arquivos.js`; `arquivosDe(arquivos, destino)` em `js/lib/arquivos.js`).
+  Ficam na mesma coleção `arquivosFornecedores` para o limite de 700 MB contar tudo junto. Excluir a proposta ou o
+  orçamento apaga os arquivos dele, com as partes.
+- BI: filtros de ano (começa no atual) e categoria, guardados ao navegar. Indicadores de `resumoDosOrcamentos`; gráfico
+  com os 8 mais recentes comparados (azul médio, marinho e vermelho); por categoria, por mês (ou por ano, em "Todos os
+  anos"; gráfico de uma barra só não aparece); tabelas de comparação e de empresas; planilha com três abas. `grafico` ganhou
+  `dinheiro: true` (valores em centavos, eixo e dica em reais) e `cor` pode ser uma lista. Os gráficos são destruídos a
+  cada desenho (lista `graficos`).
+- `orcamentos` e `arquivosFornecedores` são fontes opcionais: sem as regras, a aba mostra `avisoDasRegras`. Demonstração:
+  `?semRegra=orcamentos`.
+- Fora do pedido, perguntar antes de criar: ligar o orçamento à verba da marca (lançar o gasto sozinho).
 
 ## Informações Pessoais (Etapa 12)
 
@@ -797,9 +837,10 @@ Se a semente mudar aqui, a do outro computador continua a antiga, o que não atr
   conferidos com uma conta de verdade.
 - Regras: em 27/11/2026 a pessoa publicou no console o `firestore.rules` inteiro (com `outrasPessoas` e `sorteio`, Etapa
   22) e, em 23/12/2026, publicou de novo com `verbas` e `arquivosFornecedores` (Etapa 27; publicação confirmada por ela na
-  conversa), então o console e o arquivo estão iguais. Ao mudar regra de novo, mandar o texto completo para ela colar.
+  conversa). Em 29/12/2026 o arquivo ganhou `orcamentos` (Etapa 29): falta publicar no console. Ao mudar regra de novo, mandar o texto completo para ela colar.
 
 ## Pendências
 
+- Publicar no console as regras com `orcamentos` (Etapa 29). Até lá, a aba Orçamentos só mostra o aviso.
 - Índice de `pessoaId` para grupos de coleção (README); sem ele, o histórico lê lista por lista.
 - Arquivos da Klavika em `fontes/` quando chegarem.

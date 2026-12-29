@@ -91,13 +91,16 @@ describe('papéis e permissões', () => {
   it('Usuários só aparece para admin', () => {
     assert.ok(abasDoPapel('admin').some((a) => a.id === 'usuarios'))
     assert.ok(!abasDoPapel('organizador').some((a) => a.id === 'usuarios'))
-    assert.equal(abasDoPapel('organizador').length, 8)
+    assert.equal(abasDoPapel('organizador').length, 7)
     assert.ok(abasDoPapel('organizador').some((a) => a.id === 'outras-pessoas'))
   })
 
-  it('Ramal aparece para todos os papéis', () => {
-    assert.ok(abasDoPapel('admin').some((a) => a.id === 'ramal'))
-    assert.ok(abasDoPapel('organizador').some((a) => a.id === 'ramal'))
+  it('Orçamentos ficou no lugar da aba Ramal, só para admin', () => {
+    assert.ok(abasDoPapel('admin').some((a) => a.id === 'orcamentos'))
+    assert.ok(!abasDoPapel('organizador').some((a) => a.id === 'orcamentos'))
+    assert.ok(!abasDoPapel('admin').some((a) => a.id === 'ramal'))
+    assert.ok(pode({ papel: 'admin' }, 'verOrcamentos'))
+    assert.ok(!pode({ papel: 'organizador' }, 'verOrcamentos'))
   })
 
   it('organizador faz check-in, cadastra eletricista e baixa listas, mas não edita cadastros', () => {

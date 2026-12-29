@@ -27,6 +27,24 @@ export function lerValor(texto) {
   return Number.isSafeInteger(centavos) ? centavos : null
 }
 
+// Mensagem do problema, ou '' quando o valor digitado serve.
+export function problemaDoValor(texto) {
+  const valor = lerValor(texto)
+  if (!limparEspacos(texto)) return 'Informe o valor.'
+  if (valor === null) return 'Escreva o valor assim: 1.500,00.'
+  if (valor <= 0) return 'O valor precisa ser maior que zero.'
+  if (valor > VALOR_MAXIMO) return 'Esse valor parece alto demais. Confira os zeros.'
+  return ''
+}
+
+export function problemaDaData(texto, { anoAtual }) {
+  const data = lerData(texto)
+  if (!limparEspacos(texto)) return 'Informe a data.'
+  if (!data) return 'Use DD/MM/AAAA, por exemplo 15/01/2027.'
+  if (anoDe(data) < PRIMEIRO_ANO || anoDe(data) > anoAtual + 2) return 'Confira o ano dessa data.'
+  return ''
+}
+
 // entrada: { tipo, valor, data ("DD/MM/AAAA"), descricao }. Tudo é obrigatório.
 export function validarLancamento(entrada, { anoAtual }) {
   const erros = {}
@@ -36,13 +54,10 @@ export function validarLancamento(entrada, { anoAtual }) {
   const descricao = limparEspacos(entrada.descricao)
 
   if (!Object.hasOwn(TIPOS_DE_LANCAMENTO, tipo)) erros.tipo = 'Escolha Verba ou Gasto.'
-  if (!limparEspacos(entrada.valor)) erros.valor = 'Informe o valor.'
-  else if (valor === null) erros.valor = 'Escreva o valor assim: 1.500,00.'
-  else if (valor <= 0) erros.valor = 'O valor precisa ser maior que zero.'
-  else if (valor > VALOR_MAXIMO) erros.valor = 'Esse valor parece alto demais. Confira os zeros.'
-  if (!limparEspacos(entrada.data)) erros.data = 'Informe a data.'
-  else if (!data) erros.data = 'Use DD/MM/AAAA, por exemplo 15/01/2027.'
-  else if (anoDe(data) < PRIMEIRO_ANO || anoDe(data) > anoAtual + 2) erros.data = 'Confira o ano dessa data.'
+  const doValor = problemaDoValor(entrada.valor)
+  if (doValor) erros.valor = doValor
+  const daData = problemaDaData(entrada.data, { anoAtual })
+  if (daData) erros.data = daData
   if (!descricao) erros.descricao = 'Escreva do que se trata.'
   else if (descricao.length > 160) erros.descricao = 'Use até 160 letras.'
 

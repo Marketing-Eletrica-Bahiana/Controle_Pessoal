@@ -1,9 +1,10 @@
 // Aba Fornecedores: marcas parceiras (Soprano, Legrand, Ledvance...). A ficha guarda as pessoas da marca
 // (palestrantes, representantes e convidados; ver ./fornecedores/pessoas.js) e as participações nas listas.
-// Para o admin, também as verbas (./fornecedores/verbas.js) e os arquivos (./fornecedores/arquivos.js) da marca.
+// Para o admin, também as verbas (./fornecedores/verbas.js) e os arquivos (./arquivos.js) da marca.
 // Endereços: #/fornecedores, #/fornecedores/verbas e #/fornecedores/{id}
 import { definirAtivoFornecedor, salvarFornecedor } from '../dados/fornecedores.js'
 import { ouvirFontes } from '../dados/fontes.js'
+import { arquivosDe } from '../lib/arquivos.js'
 import { mensagemDeErro } from '../lib/erros.js'
 import { mascararTelefone } from '../lib/eletricistas.js'
 import { filtrarFornecedores, validarFornecedor } from '../lib/fornecedores.js'
@@ -16,7 +17,7 @@ import {
   entradaComMascara, entradaTexto, estadoVazio, etiqueta, ficha, filtroSelecao, mostrarErros,
 } from '../ui/componentes.js'
 import { el, icone, trocar } from '../ui/dom.js'
-import { blocoDeArquivos } from './fornecedores/arquivos.js'
+import { blocoDeArquivos } from './arquivos.js'
 import { blocoDePessoas } from './fornecedores/pessoas.js'
 import { abrirLancamento, anoDasVerbas, blocoDeVerbas, visaoDeVerbas } from './fornecedores/verbas.js'
 import { participacoesDoFornecedor } from './listas/historico.js'
@@ -278,7 +279,12 @@ export function montar(raiz, { pessoa, params }) {
       veVerbas &&
         (semRegra('arquivosFornecedores')
           ? bloco({ titulo: 'Arquivos', icone: 'paperclip' }, avisoDasRegras())
-          : blocoDeArquivos(f, { dados: () => dados, quem: pessoa.nome, envio: fixos.envio })),
+          : blocoDeArquivos({
+              arquivos: arquivosDe(dados.arquivosFornecedores, { fornecedorId: f.id }),
+              descricao: 'Propostas, notas, contratos e materiais da marca.',
+              vazio: 'Nenhum arquivo ainda. Use "Enviar arquivos" para guardar os documentos da marca.',
+              envioPara: { destino: { fornecedorId: f.id }, para: f.nome, todos: () => dados.arquivosFornecedores, quem: pessoa.nome, envio: fixos.envio },
+            })),
       blocoDePessoas(f, { admin, fornecedor: () => dados.fornecedores.find((x) => x.id === id) }),
       fixos.participacoes,
     )

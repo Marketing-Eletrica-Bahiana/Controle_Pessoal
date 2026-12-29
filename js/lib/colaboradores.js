@@ -216,7 +216,7 @@ export function filtrarColaboradores(lista, { busca = '', setor = '', loja = '',
     .filter((c) => !setor || (setor === SEM_SETOR ? !limparEspacos(c.setor) : normalizar(c.setor) === normalizar(setor)))
     .filter((c) => !loja || c.loja === loja)
     .filter((c) => !lideranca || (lideranca === 'sem' ? !c.lideranca : c.lideranca === lideranca))
-    .filter((c) => combinaBusca(c.nome, busca))
+    .filter((c) => combinaBusca(`${c.nome} ${c.ramal ?? ''} ${c.telefoneFixo ?? ''}`, busca))
     .sort((a, b) => compararTexto(a.nome, b.nome))
 }
 
@@ -550,7 +550,8 @@ export function operacoesDaImportacao(previa, { setores, atualizarExistentes = t
 
 // Planilha "Baixar lista" (as colunas voltam certinho na importação).
 export const CABECALHO_DA_LISTA = [
-  'Nome', 'Setor', 'Loja', 'Cargo', 'Liderança', 'Aniversário', 'Data de admissão', 'Pai ou mãe', 'Telefone', 'E-mail', 'E-mail institucional', 'Situação',
+  'Nome', 'Setor', 'Loja', 'Cargo', 'Liderança', 'Aniversário', 'Data de admissão', 'Pai ou mãe', 'Telefone', 'E-mail', 'E-mail institucional', 'Ramal',
+  'Telefone fixo', 'Situação',
 ]
 
 export const linhaDaLista = (c) => [
@@ -565,6 +566,8 @@ export const linhaDaLista = (c) => [
   formatarWhatsapp(c.telefone),
   c.email ?? '',
   c.emailInstitucional ?? '',
+  c.ramal ?? '',
+  formatarWhatsapp(c.telefoneFixo),
   c.ativo === false ? 'Desligado' : 'Ativo',
 ]
 

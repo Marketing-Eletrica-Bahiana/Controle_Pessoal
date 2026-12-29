@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
-  LIMITE_DE_TODOS, LIMITE_POR_ARQUIVO, TAMANHO_DA_PARTE, arquivosDaMarca, formatarTamanho, idDaParte, juntarPartes, problemaDoArquivo,
+  LIMITE_DE_TODOS, LIMITE_POR_ARQUIVO, TAMANHO_DA_PARTE, arquivosDe, formatarTamanho, idDaParte, juntarPartes, problemaDoArquivo,
   separarEmPartes, tipoDoArquivo, totalGuardado,
 } from '../js/lib/arquivos.js'
 import { pode } from '../js/lib/papeis.js'
@@ -157,7 +157,10 @@ describe('arquivos dos fornecedores', () => {
       { id: 'b', fornecedorId: 'f1', nome: 'b', tamanho: 5, criadoEm: new Date('2027-02-01') },
       { id: 'c', fornecedorId: 'f2', nome: 'c', tamanho: 1, criadoEm: new Date('2027-03-01') },
     ]
-    assert.deepEqual(arquivosDaMarca(arquivos, 'f1').map((a) => a.id), ['b', 'a'])
+    assert.deepEqual(arquivosDe(arquivos, { fornecedorId: 'f1' }).map((a) => a.id), ['b', 'a'])
     assert.equal(totalGuardado(arquivos), 16)
+    const doOrcamento = [{ id: 'd', orcamentoId: 'o1', propostaId: 'p1' }, { id: 'e', orcamentoId: 'o1', propostaId: '' }, { id: 'f', orcamentoId: 'o2', propostaId: 'p1' }]
+    assert.deepEqual(arquivosDe([...arquivos, ...doOrcamento], { orcamentoId: 'o1' }).map((a) => a.id).sort(), ['d', 'e'])
+    assert.deepEqual(arquivosDe(doOrcamento, { orcamentoId: 'o1', propostaId: 'p1' }).map((a) => a.id), ['d'])
   })
 })

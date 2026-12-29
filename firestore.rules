@@ -52,7 +52,13 @@ service cloud.firestore {
       allow write: if admin();
     }
 
-    // Verbas e arquivos dos fornecedores: só o admin vê e grava. O conteúdo de cada arquivo fica em "partes".
+    // Orçamentos (com as propostas das empresas): só o admin vê e grava.
+    match /orcamentos/{id} {
+      allow read, write: if admin();
+    }
+
+    // Verbas dos fornecedores e arquivos deles e dos orçamentos: só o admin vê e grava. O conteúdo de cada arquivo fica
+    // em "partes".
     match /verbas/{id} {
       allow read, write: if admin();
     }

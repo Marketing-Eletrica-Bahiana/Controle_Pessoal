@@ -1,16 +1,15 @@
-// Janelas da aba Ramal (só admin): ramal de um colaborador, ramal de um setor e "Tirar da lista de ramais" (com
+// Janelas dos ramais (só admin), abertas em Colaboradores: ramal de um colaborador, ramal de um setor e "Tirar ramal" (com
 // "Desfazer"). A gravação fica em js/dados/ramais.js; as regras em js/lib/ramais.js.
 import { LOJAS } from '../../config.js'
 import { salvarRamalDoColaborador, salvarRamalDoSetor, tirarRamalDoColaborador, tirarRamalDoSetor } from '../../dados/ramais.js'
 import { mascararTelefone } from '../../lib/contato.js'
 import { mensagemDeErro } from '../../lib/erros.js'
-import { LIMITE_DO_NOME_DO_RAMAL, formatarTelefoneFixo, validarRamalDoColaborador, validarRamalDoSetor } from '../../lib/ramais.js'
-import { combinaBusca, compararTexto } from '../../lib/texto.js'
+import { LIMITE_DO_NOME_DO_RAMAL, formatarTelefoneFixo, temRamal, validarRamalDoColaborador, validarRamalDoSetor } from '../../lib/ramais.js'
+import { compararTexto } from '../../lib/texto.js'
 import {
   abrirJanela, aviso, avisar, botao, campo, comOcupado, confirmar, entradaComMascara, entradaTexto, mostrarErros, selecao,
 } from '../../ui/componentes.js'
 import { el } from '../../ui/dom.js'
-import { campoEscolherPessoa } from '../../ui/escolherPessoa.js'
 
 const AJUDA = 'Se o ramal ficar em branco, ele sai do final do telefone fixo.'
 
@@ -36,56 +35,41 @@ function camposDosNumeros(atual = {}) {
 
 const valoresDe = (campos) => Object.fromEntries(Object.entries(campos).map(([chave, c]) => [chave, c.entrada.value]))
 
-// dados(): { colaboradores, setores } na versão mais nova. Sem colaborador, a pessoa é escolhida entre os ativos.
-export function abrirRamalDoColaborador({ colaborador = null, dados }) {
-  const janela = abrirJanela({ titulo: colaborador ? `Ramal: ${colaborador.nome}` : 'Ramal de colaborador', largura: 560 })
-  const numeros = camposDosNumeros(colaborador ?? {})
-  const pessoa = colaborador
-    ? null
-    : campoEscolherPessoa({
-        rotulo: 'Colaborador',
-        opcional: false,
-        placeholder: 'Digite o nome',
-        buscar: (texto) =>
-          dados()
-            .colaboradores.filter((c) => c.ativo !== false && combinaBusca(c.nome, texto))
-            .sort((a, b) => compararTexto(a.nome, b.nome)),
-        detalhe: (c) => [c.setor || 'Sem setor', c.loja, c.ramal && `ramal ${c.ramal}`].filter(Boolean).join(' · '),
-        // Quem já tem ramal vem com os números preenchidos, para corrigir.
-        aoEscolher: (c) => {
-          numeros.ramal.entrada.value = c.ramal ?? ''
-          numeros.telefoneFixo.entrada.value = formatarTelefoneFixo(c.telefoneFixo ?? '')
-        },
-      })
-  if (pessoa) pessoa.entrada.setAttribute('data-foco', '')
-  else numeros.ramal.entrada.setAttribute('data-foco', '')
+export function abrirRamalDoColaborador(colaborador) {
+  const janela = abrirJanela({ titulo: `Ramal: ${colaborador.nome}`, largura: 560 })
+  const numeros = camposDosNumeros(colaborador)
+  numeros.ramal.entrada.setAttribute('data-foco', '')
+  const tirar =
+    temRamal(colaborador) &&
+    botao({
+      texto: 'Tirar ramal',
+      icone: 'trash-2',
+      variante: 'perigo-claro',
+      aoClicar: () => {
+        janela.fechar()
+        tirarRamal(colaborador)
+      },
+    })
 
   const caixaDeErro = el('div')
   const salvar = botao({ texto: 'Salvar', icone: 'check', variante: 'principal', tipo: 'submit' })
   const formulario = el(
     'form',
     { class: 'formulario', novalidate: true },
-    pessoa?.no,
     el('div', { class: 'formulario__linha' }, numeros.ramal.no, numeros.telefoneFixo.no),
     el('p', { class: 'campo__ajuda' }, `${AJUDA} O telefone de contato do cadastro não muda.`),
     caixaDeErro,
-    el('div', { class: 'janela-modal__acoes' }, botao({ texto: 'Cancelar', aoClicar: () => janela.fechar() }), salvar),
+    el('div', { class: 'janela-modal__acoes' }, tirar, botao({ texto: 'Cancelar', aoClicar: () => janela.fechar() }), salvar),
   )
   formulario.addEventListener('submit', async (evento) => {
     evento.preventDefault()
     caixaDeErro.replaceChildren()
-    const escolhido = colaborador ?? dados().colaboradores.find((c) => c.id === pessoa.valor()?.id)
-    if (!escolhido) {
-      pessoa.mostrarErro(pessoa.textoSolto() ? 'Escolha a pessoa na lista que aparece ao digitar.' : 'Escolha o colaborador.')
-      pessoa.entrada.focus()
-      return
-    }
     const { erros, dados: novos, valido } = validarRamalDoColaborador(valoresDe(numeros))
     if (!mostrarErros(numeros, erros) || !valido) return
     await comOcupado(salvar, async () => {
       try {
-        await salvarRamalDoColaborador(escolhido.id, novos)
-        avisar(`Ramal de ${escolhido.nome} salvo.`)
+        await salvarRamalDoColaborador(colaborador.id, novos)
+        avisar(`Ramal de ${colaborador.nome} salvo.`)
         janela.fechar()
       } catch (e) {
         caixaDeErro.replaceChildren(aviso(mensagemDeErro(e), { erro: true }))
@@ -96,7 +80,7 @@ export function abrirRamalDoColaborador({ colaborador = null, dados }) {
   janela.focar()
 }
 
-// linha: o ramal de setor que está sendo editado (de linhasDosRamais), ou nada para um novo. setorId: setor já
+// linha: o ramal de setor que está sendo editado (de ramaisDosSetores), ou nada para um novo. setorId: setor já
 // escolhido num ramal novo (página do setor).
 export function abrirRamalDoSetor({ linha = null, setorId = '', dados }) {
   const atual = linha ? dados().setores.find((s) => s.id === linha.setorId)?.ramais?.find((r) => r.id === linha.id) ?? linha : null
@@ -148,19 +132,20 @@ export function abrirRamalDoSetor({ linha = null, setorId = '', dados }) {
   janela.focar()
 }
 
-// Tira o ramal da lista, com confirmação e "Desfazer". No colaborador, só os campos do ramal mudam.
+// Com confirmação e "Desfazer". linha: um colaborador ou um ramal de setor (de ramaisDosSetores). No colaborador, só os
+// campos do ramal mudam.
 export async function tirarRamal(linha) {
-  const doSetor = linha.tipo === 'setor'
+  const doSetor = Boolean(linha.setorId)
   const ok = await confirmar({
-    titulo: 'Tirar da lista de ramais',
+    titulo: 'Tirar ramal',
     texto: doSetor
       ? `O ramal ${linha.nome} (${linha.setor}) sai da lista.`
-      : `O ramal de ${linha.nome} sai da lista. O resto do cadastro continua igual.`,
-    botaoSim: 'Tirar da lista',
+      : `O ramal e o telefone fixo de ${linha.nome} saem do cadastro. O resto continua igual.`,
+    botaoSim: 'Tirar ramal',
     perigo: true,
   })
   if (!ok) return
-  const numeros = { ramal: linha.ramal, telefoneFixo: linha.telefoneFixo }
+  const numeros = { ramal: linha.ramal ?? '', telefoneFixo: linha.telefoneFixo ?? '' }
   try {
     if (doSetor) await tirarRamalDoSetor(linha.setorId, linha.id)
     else await tirarRamalDoColaborador(linha.id)
@@ -168,14 +153,14 @@ export async function tirarRamal(linha) {
     avisar(mensagemDeErro(e), { erro: true })
     return
   }
-  avisar(doSetor ? `O ramal ${linha.nome} saiu da lista.` : `O ramal de ${linha.nome} saiu da lista.`, {
+  avisar(doSetor ? `O ramal ${linha.nome} saiu da lista.` : `${linha.nome} ficou sem ramal.`, {
     acao: {
       texto: 'Desfazer',
       aoClicar: async () => {
         try {
           if (doSetor) await salvarRamalDoSetor({ setorId: linha.setorId, ramal: { id: linha.id, nome: linha.nome, loja: linha.loja, ...numeros } })
           else await salvarRamalDoColaborador(linha.id, numeros)
-          avisar('O ramal voltou para a lista.')
+          avisar('O ramal voltou.')
         } catch (e) {
           avisar(mensagemDeErro(e), { erro: true })
         }

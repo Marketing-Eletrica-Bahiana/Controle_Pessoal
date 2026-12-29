@@ -3032,7 +3032,121 @@ button.checkin__sorteio:focus-visible {
   }
 }
 
-/* Ramal: o telefone fixo não quebra no meio */
+/* Ramal: o telefone fixo não quebra no meio. Na tabela, fica embaixo do ramal. */
 .telefone-fixo {
   white-space: nowrap;
+}
+
+.ramal {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+}
+
+.ramal--empilhado {
+  flex-direction: column;
+}
+
+.ramal--empilhado .telefone-fixo {
+  font-size: 0.875rem;
+}
+
+.recolhido {
+  border-radius: var(--raio);
+  background: var(--branco);
+  box-shadow: var(--sombra-cartao);
+}
+
+.recolhido > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 8px 16px;
+  color: var(--marinho);
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+
+.recolhido > summary::-webkit-details-marker {
+  display: none;
+}
+
+.recolhido > summary .icone {
+  width: 20px;
+  height: 20px;
+  color: var(--medio);
+}
+
+.recolhido__seta {
+  margin-left: auto;
+}
+
+.recolhido[open] .recolhido__seta {
+  transform: rotate(180deg);
+}
+
+.recolhido > :not(summary) {
+  margin: 0 16px 16px;
+}
+
+/* Orçamentos */
+.texto-com-linhas {
+  white-space: pre-line;
+}
+
+.valor-e-empresa {
+  display: inline-flex;
+  flex-direction: column;
+}
+
+.valor-e-empresa strong {
+  white-space: nowrap;
+}
+
+.valor-e-empresa span {
+  font-size: 0.875rem;
+  color: var(--texto-suave);
+}
+
+.arquivos-da-proposta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.arquivo-para-baixar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brilhante);
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: left;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.arquivo-para-baixar .icone {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.graficos-lado-a-lado {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+@media (max-width: 900px) {
+  .graficos-lado-a-lado {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

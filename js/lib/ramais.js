@@ -1,4 +1,4 @@
-// Ramais (aba Ramal): o telefone fixo da empresa de cada colaborador e de cada setor.
+// Ramais (tabela e fichas de Colaboradores): o telefone fixo da empresa de cada colaborador e de cada setor.
 // - Colaborador: campos `ramal` ("3159") e `telefoneFixo` (só números com DDD, 10) no próprio cadastro. O `telefone`
 //   do cadastro continua sendo o contato pessoal.
 // - Setor: lista `ramais` ([{ id, nome, loja, ramal, telefoneFixo }]) no documento do setor, para os números que são
@@ -7,11 +7,6 @@
 import { LOJAS } from '../config.js'
 import { formatarWhatsapp } from './contato.js'
 import { combinaBusca, compararTexto, limparEspacos, normalizar } from './texto.js'
-
-export const TIPOS_DE_RAMAL = [
-  { valor: 'colaborador', rotulo: 'Colaboradores' },
-  { valor: 'setor', rotulo: 'Setores' },
-]
 
 export const LIMITE_DO_NOME_DO_RAMAL = 60
 
@@ -89,82 +84,40 @@ const ordemDaLoja = (loja) => {
   return i === -1 ? LOJAS.length : i
 }
 
-// Loja (na ordem de LOJAS), ramal, os do setor antes das pessoas e nome.
-export function compararRamais(a, b) {
-  return (
-    ordemDaLoja(a.loja) - ordemDaLoja(b.loja) ||
-    Number(!a.ramal) - Number(!b.ramal) ||
-    compararTexto(a.ramal, b.ramal) ||
-    (a.tipo === b.tipo ? 0 : a.tipo === 'setor' ? -1 : 1) ||
-    compararTexto(a.nome, b.nome)
-  )
-}
+// Loja (na ordem de LOJAS), ramal (sem ramal no fim) e nome.
+const compararRamais = (a, b) =>
+  ordemDaLoja(a.loja) - ordemDaLoja(b.loja) ||
+  Number(!a.ramal) - Number(!b.ramal) ||
+  compararTexto(a.ramal, b.ramal) ||
+  compararTexto(a.nome, b.nome)
 
-// Uma linha por ramal: colaboradores ativos com ramal ou telefone fixo e os ramais guardados nos setores.
-export function linhasDosRamais({ colaboradores = [], setores = [] } = {}) {
-  const linhas = []
-  for (const c of colaboradores) {
-    if (c.ativo === false || !temRamal(c)) continue
-    linhas.push({
-      tipo: 'colaborador',
-      chave: `colaborador_${c.id}`,
-      id: c.id,
-      nome: c.nome ?? '',
-      setor: c.setor ?? '',
-      loja: c.loja ?? '',
-      cargo: c.cargo ?? '',
-      ramal: c.ramal ?? '',
-      telefoneFixo: c.telefoneFixo ?? '',
-    })
-  }
-  for (const s of setores) {
-    for (const r of s.ramais ?? []) {
-      linhas.push({
-        tipo: 'setor',
-        chave: `setor_${s.id}_${r.id}`,
+// Uma linha por ramal guardado nos setores. Os das pessoas aparecem na linha de cada uma, em Colaboradores.
+export const ramaisDosSetores = (setores = []) =>
+  setores
+    .flatMap((s) =>
+      (s.ramais ?? []).map((r) => ({
+        chave: `${s.id}_${r.id}`,
         id: r.id,
         setorId: s.id,
         nome: r.nome ?? '',
         setor: s.nome ?? '',
         loja: r.loja ?? '',
-        cargo: '',
         ramal: r.ramal ?? '',
         telefoneFixo: r.telefoneFixo ?? '',
-      })
-    }
-  }
-  return linhas.sort(compararRamais)
-}
+      })),
+    )
+    .sort(compararRamais)
 
-// busca: nome, setor, cargo, ramal ou telefone (com ou sem máscara).
-export function filtrarRamais(linhas, { busca = '', loja = '', setor = '', tipo = '' } = {}) {
+// busca: nome, setor, ramal ou telefone (com ou sem máscara).
+export function filtrarRamais(linhas, { busca = '', loja = '', setor = '' } = {}) {
   const setorBuscado = normalizar(setor)
   return linhas.filter(
     (l) =>
       (!loja || l.loja === loja) &&
       (!setorBuscado || normalizar(l.setor) === setorBuscado) &&
-      (!tipo || l.tipo === tipo) &&
-      combinaBusca(`${l.nome} ${l.setor} ${l.cargo} ${l.ramal} ${l.telefoneFixo}`, busca),
+      combinaBusca(`${l.nome} ${l.setor} ${l.ramal} ${l.telefoneFixo}`, busca),
   )
 }
 
-export function contarRamais(linhas) {
-  const porLoja = Object.fromEntries(LOJAS.map((loja) => [loja, 0]))
-  for (const l of linhas) if (Object.hasOwn(porLoja, l.loja)) porLoja[l.loja] += 1
-  return { total: linhas.length, setores: linhas.filter((l) => l.tipo === 'setor').length, porLoja }
-}
-
-// Setores que aparecem nos ramais, para o filtro.
-export const setoresDosRamais = (linhas) => [...new Set(linhas.map((l) => l.setor).filter(Boolean))].sort(compararTexto)
-
-export const CABECALHO_DOS_RAMAIS = ['Loja', 'Ramal', 'Telefone fixo', 'Nome', 'Tipo', 'Setor', 'Cargo']
-
-export const linhaDoRamal = (l) => [
-  l.loja,
-  l.ramal,
-  formatarTelefoneFixo(l.telefoneFixo),
-  l.nome,
-  l.tipo === 'setor' ? 'Setor' : 'Colaborador',
-  l.setor,
-  l.cargo,
-]
+export const CABECALHO_DOS_RAMAIS = ['Loja', 'Ramal', 'Telefone fixo', 'Nome', 'Setor']
+export const linhaDoRamal = (l) => [l.loja, l.ramal, formatarTelefoneFixo(l.telefoneFixo), l.nome, l.setor]

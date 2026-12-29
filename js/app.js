@@ -20,7 +20,7 @@ const TELAS = {
   eletricistas: () => import('./telas/eletricistas.js'),
   'outras-pessoas': () => import('./telas/outrasPessoas.js'),
   listas: () => import('./telas/listas.js'),
-  ramal: () => import('./telas/ramal.js'),
+  orcamentos: () => import('./telas/orcamentos.js'),
   usuarios: () => import('./telas/usuarios.js'),
 }
 
@@ -112,8 +112,8 @@ function abrirApp(pessoa) {
     const { tela, params } = lerEndereco(window.location.hash)
     const permitidas = abasDoPapel(pessoa.papel).map((aba) => aba.id)
     if (!permitidas.includes(tela)) {
-      window.location.replace('#/dashboard')
-      if (tela === 'dashboard') return
+      // A aba Ramal foi para a tabela de Colaboradores (29/12/2026): quem guardou o endereço antigo cai lá.
+      window.location.replace(tela === 'ramal' ? '#/colaboradores' : '#/dashboard')
       return
     }
     const minha = ++versao

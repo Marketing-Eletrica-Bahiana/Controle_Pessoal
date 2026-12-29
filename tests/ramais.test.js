@@ -1,20 +1,21 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
-  contarRamais, filtrarRamais, formatarTelefoneFixo, linhaDoRamal, linhasDosRamais, normalizarRamal, normalizarTelefoneFixo, ramaisComAlteracao,
-  ramaisSem, ramalDoTelefone, setoresDosRamais, temRamal, validarRamalDoColaborador, validarRamalDoSetor,
+  CABECALHO_DOS_RAMAIS, filtrarRamais, formatarTelefoneFixo, linhaDoRamal, normalizarRamal, normalizarTelefoneFixo, ramaisComAlteracao,
+  ramaisDosSetores, ramaisSem, ramalDoTelefone, temRamal, validarRamalDoColaborador, validarRamalDoSetor,
 } from '../js/lib/ramais.js'
 
-const colaboradores = [
-  { id: 'c1', nome: 'Bruna Vendas', setor: 'Comercial', loja: 'Salvador (Matriz)', cargo: 'Vendedora', ramal: '3159', telefoneFixo: '7134963159' },
-  { id: 'c2', nome: 'Ana Lauro', setor: 'Comercial', loja: 'Lauro de Freitas', cargo: 'Vendedora', ramal: '9904', telefoneFixo: '7130269904' },
-  { id: 'c3', nome: 'Sem Ramal', setor: 'Logistica', loja: 'Salvador (Matriz)', ramal: '', telefoneFixo: '' },
-  { id: 'c4', nome: 'Desligado Exemplo', setor: 'Comercial', loja: 'Aracaju', ramal: '8100', telefoneFixo: '7930268100', ativo: false },
-  { id: 'c5', nome: 'Carlos Aracaju', setor: 'TI', loja: 'Aracaju', ramal: '8100', telefoneFixo: '7930268100' },
-]
 const setores = [
   { id: 'logistica', nome: 'Logistica', ramais: [{ id: 'r1', nome: 'Recebimento Salvador', loja: 'Salvador (Matriz)', ramal: '3149', telefoneFixo: '7134963149' }] },
   { id: 'comercial', nome: 'Comercial' },
+]
+const comMais = [
+  { ...setores[0], ramais: [{ id: 'r2', nome: 'Recebimento Lauro', loja: 'Lauro de Freitas', ramal: '9921', telefoneFixo: '' }, ...setores[0].ramais] },
+  {
+    id: 'financeiro', nome: 'Financeiro',
+    ramais: [{ id: 'r1', nome: 'Sem Número', loja: 'Salvador (Matriz)', ramal: '', telefoneFixo: '7134963000' }, { id: 'r3', nome: 'Análise de Crédito', loja: 'Salvador (Matriz)', ramal: '3150' }],
+  },
+  setores[1],
 ]
 
 describe('ramais', () => {
@@ -60,22 +61,22 @@ describe('ramais', () => {
     assert.deepEqual(ramaisSem(lista, 'r1'), [])
   })
 
-  it('junta colaboradores ativos e setores, por loja e ramal', () => {
-    const linhas = linhasDosRamais({ colaboradores, setores })
-    assert.deepEqual(linhas.map((l) => l.chave), ['setor_logistica_r1', 'colaborador_c1', 'colaborador_c2', 'colaborador_c5'])
-    assert.equal(linhas[0].setor, 'Logistica')
-    assert.deepEqual(linhaDoRamal(linhas[0]), ['Salvador (Matriz)', '3149', '(71) 3496-3149', 'Recebimento Salvador', 'Setor', 'Logistica', ''])
-    assert.deepEqual(setoresDosRamais(linhas), ['Comercial', 'Logistica', 'TI'])
+  it('junta os ramais dos setores, por loja e ramal', () => {
+    const linhas = ramaisDosSetores(comMais)
+    assert.deepEqual(linhas.map((l) => l.nome), ['Recebimento Salvador', 'Análise de Crédito', 'Sem Número', 'Recebimento Lauro'])
+    assert.equal(new Set(linhas.map((l) => l.chave)).size, 4)
+    assert.deepEqual([linhas[0].setorId, linhas[0].id], ['logistica', 'r1'])
+    assert.deepEqual(linhaDoRamal(linhas[0]), ['Salvador (Matriz)', '3149', '(71) 3496-3149', 'Recebimento Salvador', 'Logistica'])
+    assert.equal(CABECALHO_DOS_RAMAIS.length, linhaDoRamal(linhas[0]).length)
+    assert.deepEqual(ramaisDosSetores([{ id: 'x', nome: 'Sem ramais' }]), [])
   })
 
-  it('filtra por busca (nome, ramal ou telefone), loja, setor e tipo, e conta por loja', () => {
-    const linhas = linhasDosRamais({ colaboradores, setores })
-    assert.deepEqual(filtrarRamais(linhas, { busca: 'bruna' }).map((l) => l.id), ['c1'])
-    assert.deepEqual(filtrarRamais(linhas, { busca: '9904' }).map((l) => l.id), ['c2'])
-    assert.deepEqual(filtrarRamais(linhas, { busca: '(71) 3496-3149' }).map((l) => l.id), ['r1'])
-    assert.deepEqual(filtrarRamais(linhas, { loja: 'Aracaju' }).map((l) => l.id), ['c5'])
-    assert.deepEqual(filtrarRamais(linhas, { setor: 'comercial' }).map((l) => l.id), ['c1', 'c2'])
-    assert.deepEqual(filtrarRamais(linhas, { tipo: 'setor' }).map((l) => l.id), ['r1'])
-    assert.deepEqual(contarRamais(linhas), { total: 4, setores: 1, porLoja: { 'Salvador (Matriz)': 2, 'Lauro de Freitas': 1, Aracaju: 1 } })
+  it('filtra por busca (nome, setor, ramal ou telefone), loja e setor', () => {
+    const nomes = (f) => filtrarRamais(ramaisDosSetores(comMais), f).map((l) => l.nome)
+    assert.deepEqual(nomes({ busca: 'recebimento' }), ['Recebimento Salvador', 'Recebimento Lauro'])
+    assert.deepEqual(nomes({ busca: '(71) 3496-3149' }), ['Recebimento Salvador'])
+    assert.deepEqual(nomes({ busca: '9921' }), ['Recebimento Lauro'])
+    assert.deepEqual(nomes({ loja: 'Lauro de Freitas' }), ['Recebimento Lauro'])
+    assert.deepEqual(nomes({ setor: 'FINANCEIRO' }), ['Análise de Crédito', 'Sem Número'])
   })
 })

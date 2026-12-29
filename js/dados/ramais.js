@@ -1,4 +1,4 @@
-// Gravação dos ramais (aba Ramal). Colaborador: campos `ramal` e `telefoneFixo` no próprio cadastro. Setor: lista
+// Gravação dos ramais (tabela e fichas de Colaboradores). Colaborador: campos `ramal` e `telefoneFixo` no próprio cadastro. Setor: lista
 // `ramais` ([{ id, nome, loja, ramal, telefoneFixo }]) no documento do setor. As regras de `colaboradores` e `setores`
 // (admin grava) já cobrem os dois, sem mudança no firestore.rules.
 import { erroDoApp } from '../lib/erros.js'
